@@ -1,0 +1,10 @@
+mat-toolbar {
+  background:#e3f2fd;
+  color: #ffff;/* Deep blue */
+}
+
+mat-drawer {
+  background: #e3f2fd; /* Dark blue-gray */
+  color: #ffff;
+  width: 170px
+}

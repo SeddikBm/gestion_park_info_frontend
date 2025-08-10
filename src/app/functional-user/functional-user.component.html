@@ -1,0 +1,107 @@
+<div class="container-fluid py-4 bg-light-blue min-vh-100">
+  <ng-container *ngIf="functionalUser | async as listFunctionalUsers; else loadingOrFailure">
+    <div class="card shadow rounded-4 border-0" style="overflow-x: auto;">
+      <div class="card-header text-white bg-blue-soft rounded-top-4 d-flex align-items-center">
+        <i class="bi bi-people-fill fs-4 me-2"></i>
+        <h5 class="mb-0">Liste des Fonctionnaires</h5>
+      </div>
+
+      <div class="card-body">
+        <!-- Recherche -->
+        <form [formGroup]="functionalUserFormGroup" (ngSubmit)="handleSearchFormGroup()" class="mb-3">
+          <div class="row g-2">
+            <div class="col-md"><input class="form-control form-control-md" placeholder="Nom Complet..." formControlName="fullName" /></div>
+            <div class="col-md"><input class="form-control form-control-md" placeholder="CIN..." formControlName="cin" /></div>
+            <div class="col-md"><input class="form-control form-control-md" placeholder="Email..." formControlName="email" /></div>
+            <div class="col-md"><input class="form-control form-control-md" placeholder="Téléphone..." formControlName="phone" /></div>
+            <div class="col-md">
+              <select class="form-control form-control" formControlName="divisionName">
+                <option value="">-- Toutes les divisions --</option>
+                <option *ngFor="let dn of divisionsName" [value]="dn">{{ dn }}</option>
+              </select>
+            </div>
+            <div class="col-md">
+                <select class="form-control form-control" formControlName="function">
+                  <option value="">-- Toutes les fonctions --</option>
+                  <option *ngFor="let fv of functionValues" [value]="fv">{{ fv }}</option>
+                </select>
+            </div>
+
+            <div class="col-md-auto">
+              <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-search"></i> Rechercher
+              </button>
+            </div>
+            <div class="col-md-auto">
+              <button type="button" (click)="resetSearch()" class="btn btn-outline-secondary w-100">
+                <i class="bi bi-arrow-clockwise"></i> Réinitialiser
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Ajouter -->
+        <div class="text-end mb-3">
+          <button routerLink="/new-functionalUser" class="btn btn-outline-success btn-md px-3 rounded-pill">
+            <i class="bi bi-plus-circle"></i> Ajouter un fonctionnaire
+          </button>
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive">
+          <table class="table table-responsive-md table-hover align-middle">
+            <thead class="table-light">
+            <tr>
+              <th>Nom</th>
+              <th>Prénom</th>
+              <th>CIN</th>
+              <th>Email</th>
+              <th>Téléphone</th>
+              <th>Division</th>
+              <th>Fonction</th>
+              <th class="text-center">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let user of listFunctionalUsers">
+              <td>{{ user.firstName }}</td>
+              <td>{{ user.lastName }}</td>
+              <td>{{ user.cin }}</td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.phone }}</td>
+              <td>{{ user.divisionName }}</td>
+              <td>{{ user.function}}</td>
+              <td class="text-center">
+                <button routerLink="/functionalUser/update/{{user.id}}" class="btn btn-md text-primary me-1" title="Modifier">
+                  <i class="bi bi-pencil-square"></i>
+                </button>
+                <button (click)="handleDeleteFunctionalUser(user)" class="btn btn-md  text-danger" title="Supprimer">
+                  <i class="bi bi-trash3-fill"></i>
+                </button>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </ng-container>
+  <ng-template #loadingOrFailure>
+    <ng-container *ngIf="errorMessage; else loadingTemplate">
+      <div class="alert alert-danger mt-3">
+        <i class="bi bi-exclamation-triangle-fill"></i> {{ errorMessage }}
+      </div>
+    </ng-container>
+    <ng-template #loadingTemplate>
+      <div class="d-flex justify-content-center align-items-center py-5">
+        <div class="text-center">
+          <div class="spinner-border text-primary mb-2" role="status">
+            <span class="visually-hidden">Chargement...</span>
+          </div>
+          <div>Chargement des données...</div>
+        </div>
+      </div>
+    </ng-template>
+  </ng-template>
+</div>

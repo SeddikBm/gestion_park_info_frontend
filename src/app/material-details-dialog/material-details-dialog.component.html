@@ -1,0 +1,64 @@
+<div class="modal-content border-0 rounded-4 shadow bg-white" style="max-width: 950px; width: 100%;">
+  <!-- Header -->
+  <div class="modal-header bg-primary text-white rounded-top-4">
+    <h5 class="modal-title">Détails du matériel</h5>
+    <button type="button" class="btn-close btn-close-white" (click)="dialogRef.close()"></button>
+  </div>
+
+  <!-- Body -->
+  <div class="modal-body p-4">
+    <div class="row g-4">
+      <!-- Image -->
+      <div class="col-md-5 d-flex justify-content-center align-items-center">
+        <img [src]="'http://localhost:8080' + (data.imageUrl || '')"
+             alt="Image matériel"
+             class="img-fluid rounded shadow-sm"
+             style="max-height: 200px;">
+      </div>
+
+      <!-- Infos générales -->
+      <div class="col-md-7">
+        <h5 class="text-primary ms-3"> {{data.category }}</h5>
+        <ul class="list-group list-group-flush mt-2">
+          <li class="list-group-item"><strong>Inventaire :</strong> {{ data.inventoryNumber }}</li>
+          <li class="list-group-item"><strong>Date acquisition :</strong> {{ data.aquisitionDate | date:'dd/MM/yyyy' }}</li>
+          <li class="list-group-item"><strong>Fin garantie :</strong> {{ data.warrantyEndDate | date:'dd/MM/yyyy' }}</li>
+          <li class="list-group-item"><strong>Statut :</strong>
+            <span [ngClass]="{'text-success': data.inStock, 'text-danger': !data.inStock}">
+              {{ data.inStock ? 'En stock' : 'Affecté à ' + (data.divisionName || 'une division') }}
+            </span>
+          </li>
+          <li class="list-group-item"><strong>État : </strong>
+            <span class="badge"
+                  [ngClass]="{
+                    'bg-success': data.healthStatus === 'NEW' || data.healthStatus === 'VERY_GOOD_CONDITION',
+                    'bg-warning': data.healthStatus === 'AVERAGE_CONDITION',
+                    'bg-danger': data.healthStatus === 'TO_BE_RECYCLED' || data.healthStatus === 'OUT_OF_SERVICE'
+                  }">
+              {{ data.healthStatus }}
+            </span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Caractéristiques dynamiques -->
+    <ng-container *ngIf="data.materialDetailDTOS">
+    <div class="mt-4">
+      <h6 class="text-secondary">Caractéristiques spécifiques</h6>
+      <div class="row">
+        <div class="col-md-6 mb-2" *ngFor="let detail of data.materialDetailDTOS">
+          <div class="border rounded p-2 bg-light">
+            <strong>{{ detail.name }}:</strong> {{ detail.value || 'Non renseigné' }}
+          </div>
+        </div>
+      </div>
+    </div>
+    </ng-container>
+  </div>
+
+  <!-- Footer -->
+  <div class="modal-footer bg-light rounded-bottom-4">
+    <button type="button" class="btn btn-secondary" (click)="dialogRef.close()">Fermer</button>
+  </div>
+</div>

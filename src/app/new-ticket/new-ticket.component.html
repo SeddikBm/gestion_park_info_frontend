@@ -1,0 +1,92 @@
+<div class="container-fluid py-4 bg-light-blue min-vh-100 ">
+  <div class="card shadow rounded-4 border-0">
+    <div class="card-header text-white bg-blue-soft rounded-top-4 d-flex align-items-center">
+      <i class="bi bi-ticket-perforated me-2"></i>
+      <h5 *ngIf="!editMode" class="mb-0">Créer un Ticket</h5>
+      <h5 *ngIf="editMode" class="mb-0">Modifier un Ticket</h5>
+    </div>
+
+    <div class="card-body">
+      <form [formGroup]="newTicketFormGroup" (ngSubmit)="handleSaveOrUpdateTicket()">
+        <div class="row g-3">
+
+          <!-- Division -->
+          <div class="col-md-6">
+            <label class="form-label">Division <span class="text-danger">*</span></label>
+            <select class="form-select" formControlName="divisionName" [class.is-invalid]="newTicketFormGroup.get('divisionName')?.invalid && newTicketFormGroup.get('divisionName')?.touched">
+              <option value="" disabled selected>-- Choisir une division --</option>
+              <option *ngFor="let dn of divisionNames" [value]="dn">{{ dn }}</option>
+            </select>
+            <div class="text-danger small" *ngIf="newTicketFormGroup.controls['divisionName'].touched">
+              <span *ngIf="newTicketFormGroup.controls['divisionName'].errors?.['required']">Division requise.</span>
+            </div>
+          </div>
+
+          <!-- Fonctionnaire -->
+          <div class="col-md-6">
+            <label class="form-label">Nom Complet <span class="text-danger">*</span></label>
+            <select class="form-select" formControlName="functionalUserId" [class.is-invalid]="newTicketFormGroup.get('functionalUserId')?.invalid && newTicketFormGroup.get('functionalUserId')?.touched">
+              <option value="" disabled selected>-- Choisir votre nom complet --</option>
+              <option *ngFor="let user of functionalUsers" [value]="user.id">{{user.firstName+" " +user.lastName}}</option>
+            </select>
+            <div class="text-danger small" *ngIf="newTicketFormGroup.controls['functionalUserId'].touched">
+              <span *ngIf="newTicketFormGroup.controls['functionalUserId'].errors?.['required']">Nom complet du fonctionnaire est requis.</span>
+            </div>
+          </div>
+
+          <!-- Categories présentent dans la division -->
+          <div class="col-md-6">
+            <label class="form-label">Catégorie <span class="text-danger">*</span></label>
+            <select class="form-select" formControlName="category" [class.is-invalid]="newTicketFormGroup.get('category')?.invalid && newTicketFormGroup.get('category')?.touched">
+              <option value="" disabled selected>-- Choisir une catégorie --</option>
+              <option *ngFor="let cat of specificMaterialCategories" [value]="cat">{{ cat }}</option>
+            </select>
+            <div class="text-danger small" *ngIf="newTicketFormGroup.controls['category'].touched">
+              <span *ngIf="newTicketFormGroup.controls['category'].errors?.['required']">Catégorie requise.</span>
+            </div>
+          </div>
+
+          <!-- les matériaux présentent dans la division -->
+          <div class="col-md-6">
+            <label class="form-label">Matériel <span class="text-danger">*</span></label>
+            <select class="form-select" formControlName="materialId" [class.is-invalid]="newTicketFormGroup.get('materialId')?.invalid && newTicketFormGroup.get('materialId')?.touched">
+              <option value="" disabled selected>-- Choisir le matériel --</option>
+              <option *ngFor="let material of specificMaterial" [value]="material.id">
+                {{ this.getDetail(material,'brand') }}
+                {{ this.getDetail(material,'type') }}
+                {{ material.serialNumber}}
+              </option>
+            </select>
+            <div class="text-danger small" *ngIf="newTicketFormGroup.controls['materialId'].touched">
+              <span *ngIf="newTicketFormGroup.controls['materialId'].errors?.['required']">le choix du matériel est requis.</span>
+            </div>
+          </div>
+
+          <!-- Raison -->
+          <div class="col-md-12 mt-3">
+            <label class="form-label">Raison <span class="text-danger">*</span></label>
+            <textarea class="form-control"
+                      rows="4"
+                      formControlName="reason"
+                      placeholder="Décrivez la raison du ticket"
+                      [class.is-invalid]="newTicketFormGroup.get('reason')?.invalid && newTicketFormGroup.get('reason')?.touched">
+
+            </textarea>
+            <div class="text-danger small" *ngIf="newTicketFormGroup.get('reason')?.touched" >
+              <span *ngIf="newTicketFormGroup.get('reason')?.errors?.['required']">La raison est obligatoire.</span>
+            </div>
+          </div>
+
+        <!-- Bouton enregistrer -->
+          <div class="d-flex justify-content-between mt-4">
+            <button type="submit" class="btn btn-success" [disabled]="newTicketFormGroup.invalid">
+              <i class="bi bi-check-circle"></i>
+              {{ editMode ? 'Mettre à jour' : 'Enregistrer' }}
+            </button>
+            <a class="btn btn-outline-secondary" routerLink="/myTickets">Annuler</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

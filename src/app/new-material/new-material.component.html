@@ -1,0 +1,116 @@
+    <div class="container-fluid py-4 bg-light-blue min-vh-100">
+      <div class="card shadow rounded-4 border-0">
+        <div class="card-header text-white bg-blue-soft rounded-top-4 d-flex align-items-center">
+          <i class="bi bi-pc fs-4 me-2"></i>
+          <h5 *ngIf="!editMode" class="mb-0">Inscrire un Matériel</h5>
+          <h5 *ngIf="editMode" class="mb-0">Modifier un Matériel</h5>
+        </div>
+
+        <div class="card-body">
+          <form [formGroup]="newMaterialFormGroup" (ngSubmit)="handleSaveOrUpdateFunctionalUser()">
+            <div class="row g-3">
+              <!-- Nom -->
+              <div class="col-md-6">
+                <label class="form-label">Numéro d’inventaire <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" formControlName="inventoryNumber" placeholder="INV-001" [class.is-invalid]="newMaterialFormGroup.get('inventoryNumber')?.invalid && newMaterialFormGroup.get('inventoryNumber')?.touched">
+                  <div class="text-danger" *ngIf="newMaterialFormGroup.get('inventoryNumber')?.invalid && newMaterialFormGroup.get('inventoryNumber')?.touched">
+                      Ce champ est requis
+                  </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Numéro de série <span class="text-danger">*</span></label>
+                <input type="text" formControlName="serialNumber" class="form-control" placeholder="Ex: SN123456789" [class.is-invalid]="newMaterialFormGroup.get('serialNumber')?.invalid && newMaterialFormGroup.get('serialNumber')?.touched"/>
+                  <div class="text-danger" *ngIf="newMaterialFormGroup.get('serialNumber')?.invalid && newMaterialFormGroup.get('serialNumber')?.touched">
+                      Ce champ est requis
+                  </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Date d'acquisition <span class="text-danger">*</span></label>
+                <input type="date" formControlName="aquisitionDate" class="form-control" [class.is-invalid]="newMaterialFormGroup.get('aquisitionDate')?.invalid && newMaterialFormGroup.get('aquisitionDate')?.touched"/>
+                  <div class="text-danger" *ngIf="newMaterialFormGroup.get('aquisitionDate')?.invalid && newMaterialFormGroup.get('aquisitionDate')?.touched">
+                      Ce champ est requis
+                  </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Fin de garantie <span class="text-danger">*</span></label>
+                <input type="date" formControlName="warrantyEndDate" class="form-control" [class.is-invalid]="newMaterialFormGroup.get('warrantyEndDate')?.invalid && newMaterialFormGroup.get('warrantyEndDate')?.touched"/>
+                  <div class="text-danger" *ngIf="newMaterialFormGroup.get('warrantyEndDate')?.invalid && newMaterialFormGroup.get('warrantyEndDate')?.touched">
+                      Ce champ est requis
+                  </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">État de santé <span class="text-danger">*</span></label>
+                <select formControlName="healthStatus" class="form-select" [class.is-invalid]="newMaterialFormGroup.get('healthStatus')?.invalid && newMaterialFormGroup.get('healthStatus')?.touched">
+                  <option value="" disabled>-- Sélectionner --</option>
+                  <option *ngFor="let status of materielHealthStatus" [value]="status">{{ status }}</option>
+                </select>
+                  <div class="text-danger" *ngIf="newMaterialFormGroup.get('healthStatus')?.invalid && newMaterialFormGroup.get('healthStatus')?.touched">
+                      Ce champ est requis
+                  </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Catégorie <span class="text-danger">*</span></label>
+                <select formControlName="category" class="form-select" [class.is-invalid]="newMaterialFormGroup.get('category')?.invalid && newMaterialFormGroup.get('category')?.touched">
+                  <option value="" disabled selected>-- Choisir une catégorie --</option>
+                  <option *ngFor="let cat of materialCategories" [value]="cat">{{ cat }}</option>
+                </select>
+                  <div class="text-danger" *ngIf="newMaterialFormGroup.get('category')?.invalid && newMaterialFormGroup.get('category')?.touched">
+                      Ce champ est requis
+                  </div>
+              </div>
+
+              <!-- Champs dynamiques selon la catégorie -->
+
+              <div class="row g-3" formGroupName="materialDetails">
+
+              <div *ngFor="let field of selectedCategoryFields" class="col-md-6">
+                    <label class="form-label">{{ field.label }} <span *ngIf="field.required" class="text-danger">*</span></label>
+                    <ng-container [ngSwitch]="field.type">
+                      <select *ngSwitchCase="'select'" class="form-select" [formControlName]="field.key" [class.is-invalid]="newMaterialFormGroup.get('materialDetails.' + field.key)?.invalid && newMaterialFormGroup.get('materialDetails.' + field.key)?.touched">
+                        <option value="" disabled selected>{{ field.placeholder }}</option>
+                        <option *ngFor="let opt of field.options" [value]="opt">{{ opt }}</option>
+                      </select>
+
+                      <input *ngSwitchDefault
+                             class="form-control"
+                             [attr.placeholder]="field.placeholder"
+                             [type]="field.type"
+                             [formControlName]="field.key"
+                             [class.is-invalid]="newMaterialFormGroup.get('materialDetails.' + field.key)?.invalid && newMaterialFormGroup.get('materialDetails.' + field.key)?.touched"/>
+                    </ng-container>
+
+                    <div class="text-danger" *ngIf="newMaterialFormGroup.get('materialDetails.' + field.key)?.invalid && newMaterialFormGroup.get('materialDetails.' + field.key)?.touched">
+                      Ce champ est requis
+                    </div>
+
+                </div>
+              </div>
+              <!-- Upload image -->
+              <div class="mb-3">
+                <label class="form-label">Image du matériel</label>
+                <input type="file" class="form-control" (change)="onImageSelected($event)" />
+              </div>
+
+              <!-- Aperçu de l'image -->
+              <div *ngIf="previewUrl" class="mb-3">
+                <label class="form-label d-block">Aperçu :</label>
+                <img [src]="previewUrl" alt="Aperçu de l'image" class="img-thumbnail" style="max-height: 200px;" />
+              </div>
+
+              <!-- Boutons -->
+              <div class="d-flex justify-content-between mt-4">
+                <button type="submit" class="btn btn-success" [disabled]="newMaterialFormGroup.invalid">
+                    <i class="bi bi-check-circle"></i>
+                  {{ editMode ? 'Mettre à jour' : 'Enregistrer' }}
+                </button>
+                <a class="btn btn-outline-secondary" routerLink="/material">Annuler</a>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+

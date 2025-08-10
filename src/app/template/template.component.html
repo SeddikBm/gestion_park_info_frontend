@@ -1,0 +1,80 @@
+<mat-toolbar >
+  <button mat-icon-button (click)="drawer.toggle()">
+    <mat-icon>menu</mat-icon>
+  </button>
+  <span style="flex: auto"></span>
+  <button mat-button color="primary" routerLink="/home">Acceuil</button>
+  <button mat-button color="primary" routerLink="/profile">Profile</button>
+  <button mat-stroked-button color="primary">Logout</button>
+</mat-toolbar>
+<mat-drawer-container [hasBackdrop]="true" (backdropClick)="drawer.toggle()">
+  <!-- Drawer -->
+  <mat-drawer #drawer mode="over" position="start">
+    <mat-list >
+      <!-- Admin de stock -->
+      <ng-container>
+        <mat-list-item>
+          <button mat-button routerLink="/dashboard-material"><mat-icon>inventory</mat-icon>Dashboard</button>
+        </mat-list-item>
+        <mat-list-item>
+          <button mat-button routerLink="/material"><mat-icon>devices</mat-icon>Matériel</button>
+        </mat-list-item>
+        <mat-list-item>
+          <button mat-button routerLink="/functionalUser"><mat-icon>group</mat-icon>Fonctionnaire</button>
+        </mat-list-item>
+        <mat-list-item>
+          <button mat-button routerLink="/assignment"><mat-icon>link</mat-icon>Affectation</button>
+        </mat-list-item>
+
+      </ng-container>
+
+      <!-- Admin Réseau -->
+      <ng-container>
+        <mat-list-item>
+          <button mat-button routerLink="/dashboard-ticket"><mat-icon>bar_chart</mat-icon>Dashboard</button>
+        </mat-list-item>
+        <mat-list-item>
+          <button mat-button routerLink="/ticket"><mat-icon>report</mat-icon>Tickets</button>
+        </mat-list-item>
+        <mat-list-item>
+          <button mat-button routerLink="/intervention"><mat-icon>build</mat-icon>Intervention</button>
+        </mat-list-item>
+      </ng-container>
+
+      <!-- Chef de Division -->
+      <ng-container>
+        <mat-list-item>
+          <button mat-button routerLink="/divisionFunctionaUser"><mat-icon>groups</mat-icon>Fonctionnaire</button>
+        </mat-list-item>
+        <mat-list-item>
+          <button mat-button routerLink="/divisionMaterial"><mat-icon>dns</mat-icon>Matériel</button>
+        </mat-list-item>
+      </ng-container>
+
+      <!-- Utilisateur simple -->
+      <ng-container>
+        <mat-list-item>
+          <button mat-button routerLink="/myTickets"><mat-icon>bug_report</mat-icon>Mes Tickets</button>
+        </mat-list-item>
+        <mat-list-item>
+          <button mat-button routerLink="/new-ticket"><mat-icon>add</mat-icon>Créer Ticket</button>
+        </mat-list-item>
+      </ng-container>
+      <mat-list-item>
+        <div style="flex: auto"></div>
+      </mat-list-item>
+      <mat-list-item>
+        <button mat-button>
+          <mat-icon>settings</mat-icon>
+          Paramètres
+        </button>
+      </mat-list-item>
+    </mat-list>
+  </mat-drawer>
+
+  <mat-drawer-content>
+    <div style="height: 100vh">
+      <router-outlet></router-outlet>
+    </div>
+  </mat-drawer-content>
+</mat-drawer-container>

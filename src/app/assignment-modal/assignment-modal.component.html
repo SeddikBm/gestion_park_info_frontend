@@ -1,0 +1,55 @@
+<h2 mat-dialog-title>
+  {{ data.mode === 'REAFFECTATION' ? 'Réaffectation du matériel' : 'Affectation du matériel' }}
+</h2>
+<mat-dialog-content>
+  <form [formGroup]="assignmentForm" class="d-flex flex-column gap-3 mt-2">
+
+    <mat-form-field appearance="outline">
+      <mat-label>Nom de division</mat-label>
+      <mat-select formControlName="divisionName" aria-label="Sélectionner une division">
+        <mat-option *ngFor="let division of divisionNames" [value]="division">
+          {{division}}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Utilisateur Fonctionnel</mat-label>
+      <mat-select formControlName="functionalUserId" aria-label="Sélectionner un utilisateur">
+        <mat-option *ngFor="let user of functionalUsers" [value]="user.id">
+          {{ user.firstName +" "+ user.lastName }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Remarques</mat-label>
+      <textarea
+        matInput
+        rows="3"
+        formControlName="remarks"
+        placeholder="Saisissez vos remarques ici"
+        aria-label="Zone de texte pour les remarques"
+      ></textarea>
+    </mat-form-field>
+
+  </form>
+</mat-dialog-content>
+
+<div class="d-flex justify-content-between align-items-center mb-4 me-4">
+  <!-- Bouton PDF à gauche -->
+  <div class="rounded ms-4">
+    <button *ngIf="showPdfButton" class="btn btn-outline-success" (click)="exportToPdf(this.assignmentId)" >
+      <i class="bi bi-file-earmark-pdf"></i> Exporter PDF
+    </button>
+  </div>
+
+  <!-- Autres boutons à droite -->
+  <div class="d-flex gap-2">
+    <button mat-stroked-button (click)="dialogRef.close(true)">Fermer</button>
+    <button mat-flat-button color="primary" (click)="submit()" [disabled]="assignmentForm.invalid">
+      {{ data.mode === 'REAFFECTATION' ? 'Réaffecter' : 'Affecter' }}
+    </button>
+  </div>
+</div>
+

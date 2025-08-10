@@ -1,0 +1,15 @@
+.bg-light-blue {
+  background-color: #e3f2fd;
+}
+
+.bg-blue-soft {
+  background-color: #1976d2;
+}
+
+.btn-outline-success {
+  border-radius: 20px;
+}
+
+.card-header h5 {
+  font-weight: 500;
+}

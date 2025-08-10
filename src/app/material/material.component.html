@@ -1,0 +1,227 @@
+<div class="container-fluid py-4 bg-light-blue min-vh-100">
+    <ng-container *ngIf="materials | async as listMaterials; else loadingOrFailure">
+        <div class="card shadow rounded-4 border-0">
+            <div class="card-header text-white bg-blue-soft rounded-top-4 d-flex align-items-center">
+                <i class="bi bi-pc fs-4 me-2"></i>
+                <h5 class="mb-0">Liste des Matériaux</h5>
+            </div>
+
+            <div class="card-body">
+                <!-- Formulaire de recherche -->
+                <form [formGroup]="materialFormGroup" (ngSubmit)="onSearch()">
+                    <div class="row g-2 mb-3">
+                        <!-- Champs de date -->
+                        <div class="col-md-3">
+                            <label class="form-label">Date Acquisition (de)</label>
+                            <input type="date" class="form-control" formControlName="acquisitionDateFrom">
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Date Acquisition (à)</label>
+                            <input type="date" class="form-control" formControlName="acquisitionDateTo">
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Fin Garantie (de)</label>
+                            <input type="date" class="form-control" formControlName="warrantyEndDateFrom">
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Fin Garantie (à)</label>
+                            <input type="date" class="form-control" formControlName="warrantyEndDateTo">
+                        </div>
+
+                        <!-- Autres champs de recherche -->
+                        <div class="col-md-3">
+                            <input type="text" class="form-control" placeholder="Numéro d'inventaire" formControlName="inventoryNumber">
+                        </div>
+
+                        <div class="col-md-3">
+                            <select class="form-select" formControlName="category">
+                                <option value="" disabled selected>-- Catégorie --</option>
+                                <option *ngFor="let cat of materialCategories" [value]="cat">{{ cat }}</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <select class="form-select" formControlName="healthStatus">
+                                <option value="" disabled selected>-- État de santé --</option>
+                                <option *ngFor="let hs of materielHealthStatus" [value]="hs">{{ hs }}</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <select class="form-select" formControlName="inStock">
+                                <option value="" disabled selected>-- Stock --</option>
+                                <option [ngValue]="true">En Stock</option>
+                                <option [ngValue]="false">Affecté</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3" *ngIf="materialFormGroup.get('inStock')?.value === false">
+                            <select class="form-select" formControlName="divisionName">
+                                <option value="" disabled selected>-- Division --</option>
+                                <option *ngFor="let dn of divisionsName" [value]="dn">{{ dn }}</option>
+                            </select>
+                        </div>
+
+                        <!-- Boutons -->
+                        <div class="d-flex justify-content-end gap-2 mt-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-search"></i> Rechercher
+                            </button>
+                            <button type="button" (click)="reset()" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-clockwise"></i> Réinitialiser
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Bouton Ajouter -->
+                <div class="text-end mb-3">
+                    <button routerLink="/new-material" class="btn btn-outline-success btn-md px-3 rounded-pill">
+                        <i class="bi bi-plus-circle"></i> Ajouter un matériel
+                    </button>
+                </div>
+
+                <!-- Tableau des résultats -->
+                <div class="table-responsive">
+                    <table class="table table-responsive-md table-hover align-middle text-center">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Inventaire</th>
+                            <th>Catégorie</th>
+                            <th>État</th>
+                            <th>Date Aquisition</th>
+                            <th>Garantie</th>
+                            <th>Stock</th>
+                            <th>Division</th>
+                            <th>Action</th>
+                            <th>Opération</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr *ngFor="let mat of listMaterials; let i = index">
+                            <td>{{ mat.inventoryNumber }}</td>
+                            <td>{{ mat.category }}</td>
+                            <td><span class="badge bg-info">{{ mat.healthStatus }}</span></td>
+                            <td>{{ mat.aquisitionDate | date:'dd/MM/yyyy' }}</td>
+                            <td>{{ mat.warrantyEndDate | date:'dd/MM/yyyy'}}</td>
+                            <td>
+                  <span [ngClass]="{'text-success': mat.inStock, 'text-danger': !mat.inStock}">
+                    {{ mat.inStock ? 'En stock' : 'Affecté' }}
+                  </span>
+                            </td>
+                            <td>{{ mat.divisionName ? mat.divisionName : '-' }}</td>
+                            <td class="text-center">
+                                <button routerLink="/material/update/{{mat.id}}" class="btn btn-md text-primary me-1" title="Modifier">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                                <button (click)="handleDeleteMaterial(mat)" class="btn btn-md text-danger" title="Supprimer">
+                                    <i class="bi bi-trash3-fill"></i>
+                                </button>
+                                <button class="btn btn-md text-primary"
+                                        (click)="openMaterialDetails(mat)"
+                                        title="Plus de détails">
+                                    <i class="bi bi-info-circle"></i>
+                                </button>
+                            </td>
+                          <td class="text-center">
+                            <div class="d-flex justify-content-center gap-2">
+
+                              <ng-container *ngIf="mat.inStock;else notInStock">
+                                <!-- Affecter -->
+                                <button
+                                  class="btn btn-sm btn-outline-primary"
+                                  (click)="openAffectModal(mat)"
+                                  matTooltipPosition="above"
+                                  matTooltip="Affecter le matériel"
+                                >
+                                  <i class="fas fa-user-plus"></i>
+                                </button>
+                              </ng-container>
+                              <ng-template #notInStock>
+                                <!-- Retourner au stock -->
+                                <button
+                                  class="btn btn-sm btn-outline-danger"
+                                  (click)="returnToStock(mat)"
+                                  matTooltipPosition="above"
+                                  matTooltip="Retourner le matériel en stock"
+                                >
+                                  <i class="fas fa-box-open"></i>
+                                </button>
+                                <!-- Réaffecter -->
+                                <button
+                                  class="btn btn-sm btn-outline-secondary"
+                                  (click)="openReaffectModal(mat)"
+                                  matTooltipPosition="above"
+                                  matTooltip="Réaffecter à un autre fonctionnaire"
+                                >
+                                  <i class="fas fa-random"></i>
+                                </button>
+
+
+
+                              </ng-template>
+                              <!-- Historique -->
+                              <button
+                                class="btn btn-sm btn-outline-info"
+                                (click)="openHistoryModal(mat)"
+                                matTooltipPosition="above"
+                                matTooltip="Afficher l'historique des affectations"
+                              >
+                                <i class="fas fa-clock"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Pagination -->
+                    <nav *ngIf="listMaterials.length > 0 && totalPages > 1">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item" [class.disabled]="currentPage === 0">
+                                <button class="page-link" (click)="goToPage(currentPage - 1)">
+                                    <i class="bi bi-arrow-left-circle"></i>
+                                </button>
+                            </li>
+                            <li class="page-item" *ngFor="let p of [].constructor(totalPages); let idx = index"
+                                [class.active]="idx === currentPage">
+                                <button class="page-link" (click)="goToPage(idx)">{{ idx + 1 }}</button>
+                            </li>
+                            <li class="page-item" [class.disabled]="currentPage === totalPages - 1">
+                                <button class="page-link" (click)="goToPage(currentPage + 1)">
+                                    <i class="bi bi-arrow-right-circle"></i>
+                                </button>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+
+    </ng-container>
+
+    <!-- Template de chargement/erreur -->
+    <ng-template #loadingOrFailure>
+        <ng-container *ngIf="errorMessage; else loadingTemplate">
+            <div class="alert alert-danger mt-3">
+                <i class="bi bi-exclamation-triangle-fill"></i> {{ errorMessage }}
+            </div>
+        </ng-container>
+
+        <ng-template #loadingTemplate>
+            <div class="d-flex justify-content-center align-items-center py-5">
+                <div class="text-center">
+                    <div class="spinner-border text-primary mb-2" role="status">
+                        <span class="visually-hidden">Chargement...</span>
+                    </div>
+                    <div>Chargement des données...</div>
+                </div>
+            </div>
+        </ng-template>
+    </ng-template>
+</div>
+

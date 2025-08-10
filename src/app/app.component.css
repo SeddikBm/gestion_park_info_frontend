@@ -1,0 +1,15 @@
+.bg-light-blue {
+  background-color: #e3f2fd !important;
+}
+
+body {
+  font-family: 'Segoe UI', 'Roboto', sans-serif;
+}
+
+.card h4 {
+  font-weight: 600;
+}
+
+.table th, .table td {
+  vertical-align: middle;
+}

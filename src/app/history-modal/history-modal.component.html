@@ -1,0 +1,45 @@
+<div class="bg-white">
+  <h2 mat-dialog-title>
+    Historique de {{ data.material.inventoryNumber }}
+  </h2>
+
+  <mat-dialog-content class="p-3">
+    <div class="table-responsive ">
+      <table class="table table-hover table-bordered align-middle shadow-sm ">
+        <thead class="table-dark text-center">
+        <tr>
+          <th>Utilisateur</th>
+          <th>Division</th>
+          <th>Date d'affectation</th>
+          <th>Date de retour</th>
+          <th>Remarques</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let h of assignmentHistory">
+          <td class="fw-semibold ps-3">
+            {{ h.fullName }} <br>
+            <small class="text-muted">{{ h.cin }}</small>
+          </td>
+          <td class="text-center">{{ h.divisionName }}</td>
+          <td class="text-center">{{ h.assignmentDate | date:'dd/MM/yyyy' }}</td>
+          <td class="text-center">
+            <span *ngIf="h.returnDate; else noReturn">
+              {{ h.returnDate | date:'dd/MM/yyyy' }}
+            </span>
+            <ng-template #noReturn>
+              <span class="text-muted">-</span>
+            </ng-template>
+          </td>
+          <td>{{ h.remarks || '-' }}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end" class="mb-2">
+    <button mat-flat-button (click)="this.dialogRef.close()">Fermer</button>
+  </mat-dialog-actions>
+
+</div>
