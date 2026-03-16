@@ -1,7 +1,7 @@
 <div class="container-fluid py-4 bg-light-blue min-vh-100">
   <ng-container *ngIf="functionalUser | async as listFunctionalUsers; else loadingOrFailure">
     <div class="card shadow rounded-4 border-0" style="overflow-x: auto;">
-      <div class="card-header text-white bg-blue-soft rounded-top-4 d-flex align-items-center">
+      <div class="card-header text-white bg-blue-soft rounded-top-4 d-flex align-items-center ">
         <i class="bi bi-people-fill fs-4 me-2"></i>
         <h5 class="mb-0">Liste des Fonctionnaires</h5>
       </div>
@@ -10,30 +10,30 @@
         <!-- Recherche -->
         <form [formGroup]="functionalUserFormGroup" (ngSubmit)="handleSearchFormGroup()" class="mb-3">
           <div class="row g-2">
-            <div class="col-md"><input class="form-control form-control-md" placeholder="Nom Complet..." formControlName="fullName" /></div>
-            <div class="col-md"><input class="form-control form-control-md" placeholder="CIN..." formControlName="cin" /></div>
-            <div class="col-md"><input class="form-control form-control-md" placeholder="Email..." formControlName="email" /></div>
-            <div class="col-md"><input class="form-control form-control-md" placeholder="Téléphone..." formControlName="phone" /></div>
+            <div class="col-md"><input class="form-control form-control-md rounded-pill shadow-sm" placeholder="Nom Complet..." formControlName="fullName" /></div>
+            <div class="col-md"><input class="form-control form-control-md rounded-pill shadow-sm" placeholder="CIN..." formControlName="cin" /></div>
+            <div class="col-md"><input class="form-control form-control-md rounded-pill shadow-sm" placeholder="Email..." formControlName="email" /></div>
+            <div class="col-md"><input class="form-control form-control-md rounded-pill shadow-sm" placeholder="Téléphone..." formControlName="phone" /></div>
             <div class="col-md">
-              <select class="form-control form-control" formControlName="divisionName">
-                <option value="">-- Toutes les divisions --</option>
+              <select class="form-control form-control rounded-pill shadow-sm" formControlName="divisionName">
+                <option value="" disabled selected>-- Toutes les divisions --</option>
                 <option *ngFor="let dn of divisionsName" [value]="dn">{{ dn }}</option>
               </select>
             </div>
             <div class="col-md">
-                <select class="form-control form-control" formControlName="function">
-                  <option value="">-- Toutes les fonctions --</option>
+                <select class="form-control form-control rounded-pill shadow-sm" formControlName="function">
+                  <option value="" disabled selected>-- Toutes les fonctions --</option>
                   <option *ngFor="let fv of functionValues" [value]="fv">{{ fv }}</option>
                 </select>
             </div>
 
             <div class="col-md-auto">
-              <button type="submit" class="btn btn-primary w-100">
+              <button type="submit" class="btn btn-primary w-100 rounded-pill shadow-sm">
                 <i class="bi bi-search"></i> Rechercher
               </button>
             </div>
             <div class="col-md-auto">
-              <button type="button" (click)="resetSearch()" class="btn btn-outline-secondary w-100">
+              <button type="button" (click)="resetSearch()" class="btn btn-outline-secondary w-100 rounded-pill shadow-sm">
                 <i class="bi bi-arrow-clockwise"></i> Réinitialiser
               </button>
             </div>
@@ -42,7 +42,7 @@
 
         <!-- Ajouter -->
         <div class="text-end mb-3">
-          <button routerLink="/new-functionalUser" class="btn btn-outline-success btn-md px-3 rounded-pill">
+          <button routerLink="/template/new-functionalUser" class="btn btn-success btn-md px-3 rounded-pill">
             <i class="bi bi-plus-circle"></i> Ajouter un fonctionnaire
           </button>
         </div>
@@ -50,7 +50,7 @@
         <!-- Table -->
         <div class="table-responsive">
           <table class="table table-responsive-md table-hover align-middle">
-            <thead class="table-light">
+            <thead class="table-light text-c">
             <tr>
               <th>Nom</th>
               <th>Prénom</th>
@@ -72,16 +72,35 @@
               <td>{{ user.divisionName }}</td>
               <td>{{ user.function}}</td>
               <td class="text-center">
-                <button routerLink="/functionalUser/update/{{user.id}}" class="btn btn-md text-primary me-1" title="Modifier">
+                <button routerLink="/template/functionalUser/update/{{user.id}}" class="btn btn-md text-primary me-1" title="Modifier">
                   <i class="bi bi-pencil-square"></i>
                 </button>
-                <button (click)="handleDeleteFunctionalUser(user)" class="btn btn-md  text-danger" title="Supprimer">
-                  <i class="bi bi-trash3-fill"></i>
-                </button>
+<!--                <button (click)="handleDeleteFunctionalUser(user)" class="btn btn-md  text-danger" title="Supprimer">-->
+<!--                  <i class="bi bi-trash3-fill"></i>-->
+<!--                </button>-->
               </td>
             </tr>
             </tbody>
           </table>
+          <!-- Pagination -->
+          <nav *ngIf="listFunctionalUsers.length > 0 && totalPages > 1">
+            <ul class="pagination justify-content-center">
+              <li class="page-item" [class.disabled]="currentPage === 0">
+                <button class="page-link" (click)="goToPage(currentPage - 1)">
+                  <i class="bi bi-arrow-left-circle"></i>
+                </button>
+              </li>
+              <li class="page-item" *ngFor="let p of [].constructor(totalPages); let idx = index"
+                  [class.active]="idx === currentPage">
+                <button class="page-link" (click)="goToPage(idx)">{{ idx + 1 }}</button>
+              </li>
+              <li class="page-item" [class.disabled]="currentPage === totalPages - 1">
+                <button class="page-link" (click)="goToPage(currentPage + 1)">
+                  <i class="bi bi-arrow-right-circle"></i>
+                </button>
+              </li>
+            </ul>
+          </nav>
         </div>
 
       </div>

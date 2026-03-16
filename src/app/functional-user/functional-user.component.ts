@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FunctionalUserService } from '../services/functional-user.service';
-import {catchError, map, Observable, throwError} from 'rxjs';
+import {catchError, map, Observable, of, throwError} from 'rxjs';
 import { FunctionalUser } from '../../model/customer';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 
@@ -16,6 +16,9 @@ export class FunctionalUserComponent implements OnInit {
   functionalUserFormGroup!: FormGroup;
   functionValues!:string[];
   divisionsName!: string[];
+  currentPage = 0;
+  pageSize = 10;
+  totalPages = 0;
 
   constructor(private functionalUserService: FunctionalUserService, private fb: FormBuilder) {}
 
@@ -49,12 +52,16 @@ export class FunctionalUserComponent implements OnInit {
     });
   }
   loadFunctionalUsers(): void {
-    this.functionalUser = this.functionalUserService.getFunctionalUsers().pipe(
+    this.functionalUser = this.functionalUserService.getFunctionalUsers(this.currentPage,this.pageSize).pipe(
+      map((page) => {
+        this.totalPages = page.totalPages;
+        return page.content;
+      }),
       catchError((error) => {
         this.errorMessage = error.message;
+        console.log('failed to load functionalUsers',error);
         return throwError(()=>error);
-      })
-    );
+      }));
   }
 
   handleSearchFormGroup() {
@@ -63,13 +70,24 @@ export class FunctionalUserComponent implements OnInit {
       formValues.function = null;
     }
     console.log(formValues);
-    this.functionalUser = this.functionalUserService.searchFunctionalUsers(formValues).pipe(
-        catchError((error) => {
-          this.errorMessage = error.message;
-          return throwError(()=>error);
-        })
-    );
+    this.functionalUser = this.functionalUserService.searchFunctionalUsers(formValues,this.currentPage,this.pageSize).pipe(
+      map((page) => {
+        this.totalPages = page.totalPages;
+        return page.content;
+      }),
+      catchError((error) => {
+        this.errorMessage = error.message;
+        console.log('failed to search functionalUsers',error);
+        return of([]);
+      }));
   }
+  goToPage(page: number): void {
+    if (page >= 0 && page < this.totalPages) {
+      this.currentPage = page;
+      this.loadFunctionalUsers();
+    }
+  }
+
   resetSearch() {
     this.functionalUserFormGroup.reset();
     this.loadFunctionalUsers();

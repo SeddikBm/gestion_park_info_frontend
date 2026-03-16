@@ -6,6 +6,8 @@ import {TicketService} from '../services/ticket.service';
 import {MaterialService} from '../services/material.service';
 import {Material} from '../../model/material';
 import {FunctionalUser} from '../../model/customer';
+import {AuthService} from '../services/auth.service';
+import {readTsconfig} from '@angular-devkit/build-angular/src/utils/read-tsconfig';
 
 @Component({
   selector: 'app-new-ticket',
@@ -14,16 +16,13 @@ import {FunctionalUser} from '../../model/customer';
   styleUrl: './new-ticket.component.css'
 })
 export class NewTicketComponent implements OnInit{
+  functionalUserId!:number;
   newTicketFormGroup!: FormGroup;
-  divisionNames!:Array<string>;
-  functionalUsers!:Array<FunctionalUser>;
-  specificMaterialCategories!: Array<string>;
-  specificMaterial!: Array<Material>;
   selectedTicketId:number|null = null;
   editMode: boolean = false;
-  constructor(private functionalUserService: FunctionalUserService,
-              private ticketService:TicketService,
-              private materialService:MaterialService,
+  constructor(private ticketService:TicketService,
+              private functionalUserService:FunctionalUserService,
+              private authService:AuthService,
               private fb: FormBuilder,
               private router: Router,
               private activatedRoute: ActivatedRoute) {}
@@ -34,37 +33,19 @@ export class NewTicketComponent implements OnInit{
   }
   initForm(){
     this.newTicketFormGroup = this.fb.group({
-      functionalUserId:['', Validators.required],
-      divisionName :['', Validators.required],
-      category :['', Validators.required],
-      materialId:['', Validators.required],
-      reason:['', Validators.required],
+      subject:['', Validators.required],
+      description:['', Validators.required],
     })
   }
   loadData():void{
-    this.functionalUserService.getDivisionsName().subscribe({
-      next:(data)=>this.divisionNames = data,
-      error: (error)=>console.log(error)
-    });
-    this.newTicketFormGroup.get("divisionName")?.valueChanges.subscribe({
-      next:(data:string)=>{
-        this.materialService.getCategoryByDivision(data).subscribe({
-          next:(response)=>this.specificMaterialCategories = response,
-          error: (error)=>console.log("failed to load specific categories based on a selected division",error)
-        });
-        this.functionalUserService.specificDivisionUsers(data).subscribe({
-          next:(response)=>this.functionalUsers = response,
-          error: (error)=>console.log("failed to load specific functional users based on a selected division",error)
-        });
+    const username = this.authService.userName;
+    console.log(username);
+    this.functionalUserService.getFunctionalUserByEmail(username).subscribe({
+      next: data => {
+        console.log(data);
+        this.functionalUserId= data.id;
       },
-      error: (error)=>console.log("failed to change division",error)
-    })
-    this.newTicketFormGroup.get("category")?.valueChanges.subscribe({
-      next:(data:string)=>this.materialService.getMaterialByCategoryAndDivision(data,this.newTicketFormGroup.get("divisionName")?.value).subscribe({
-        next:(response)=>this.specificMaterial = response,
-        error: (error)=>console.log("failed to load materials that belongs to one category",error)
-      }),
-      error: (error)=>console.log("failed to change change Category",error)
+      error: error => console.log(error)
     })
     const id = this.activatedRoute.snapshot.paramMap.get("id");
     if(id){
@@ -85,15 +66,16 @@ export class NewTicketComponent implements OnInit{
   handleSaveOrUpdateTicket() {
     let ticketFormValue = this.newTicketFormGroup.value;
     const payload={
-      functionalUserId:ticketFormValue.functionalUserId,
-      materialId: ticketFormValue.materialId,
-      reason:ticketFormValue.reason
+      functionalUserId:+this.functionalUserId,
+      subject:ticketFormValue.subject,
+      description:ticketFormValue.description,
     }
+    console.log("payload envoyé",payload);
         if(this.editMode  && this.selectedTicketId){
           this.ticketService.updateTicket(this.selectedTicketId,payload).subscribe({
             next:()=>{
-              alert("Fonctionnaire est modifié avec succés");
-              this.router.navigateByUrl('/functionalUser')
+              alert("Ticket est modifié avec succés");
+              this.router.navigateByUrl('/template/myTickets')
             },
             error: (error)=>console.log('Update Failed',error)
           })
@@ -102,14 +84,11 @@ export class NewTicketComponent implements OnInit{
           this.ticketService.createTicket(payload).subscribe({
             next:()=>{
               alert("Ticket est enregistré avec succés");
-              this.newTicketFormGroup.reset();
+              this.router.navigateByUrl('/template/myTickets')
             },
             error:(error)=>console.log("failed to create the ticket",error)
           });
         }
-  }
-  getDetail(material: Material, key: string){
-    return material.materialDetailDTOS?.find(d => d.name === key)?.value;
   }
 
 }

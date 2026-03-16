@@ -10,8 +10,9 @@
     <div class="row g-4">
       <!-- Image -->
       <div class="col-md-5 d-flex justify-content-center align-items-center">
-        <img [src]="'http://localhost:8080' + (data.imageUrl || '')"
-             alt="Image matériel"
+        <img [src]="data.imageUrl ? 'http://localhost:8080' + data.imageUrl : '/no_image.png'"
+
+        alt="Image matériel"
              class="img-fluid rounded shadow-sm"
              style="max-height: 200px;">
       </div>
@@ -31,9 +32,9 @@
           <li class="list-group-item"><strong>État : </strong>
             <span class="badge"
                   [ngClass]="{
-                    'bg-success': data.healthStatus === 'NEW' || data.healthStatus === 'VERY_GOOD_CONDITION',
-                    'bg-warning': data.healthStatus === 'AVERAGE_CONDITION',
-                    'bg-danger': data.healthStatus === 'TO_BE_RECYCLED' || data.healthStatus === 'OUT_OF_SERVICE'
+                    'bg-success': data.healthStatus === 'Nouveau' || data.healthStatus === 'Très_Bon_État',
+                    'bg-warning': data.healthStatus === 'Fonctionnel'|| data.healthStatus === 'État_Moyen',
+                    'bg-danger': data.healthStatus === 'À_Recycler' || data.healthStatus === 'Hors_Service'
                   }">
               {{ data.healthStatus }}
             </span>

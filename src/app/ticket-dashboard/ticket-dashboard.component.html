@@ -1,0 +1,148 @@
+<div class="dash-container">
+
+  <!-- ======= Header ======= -->
+  <div class="header-card">
+    <div class="header-left">
+      <div class="header-icon">
+        <i class="bi bi-ticket-detailed"></i>
+      </div>
+      <div>
+        <h2 class="header-title">Tableau de bord Tickets</h2>
+        <div class="header-sub">Statistiques et tendances en temps réel</div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <span class="chip chip-soft">Mis à jour: {{ lastUpdated | date :'dd/MM/yy, HH:mm' }}</span>
+      <span class="chip chip-primary">Total tickets: {{ totalTicketsAnimated | number }}</span>
+      <button class="chip chip-primary" (click)="exportExcel()">
+        <i class="bi bi-file-earmark-excel"></i> Exporter Excel
+      </button>
+    </div>
+  </div>
+
+  <!-- ======= Alerts ======= -->
+  <div *ngIf="errorMessage" class="alert alert-danger text-center mb-3">
+    <i class="bi bi-exclamation-triangle-fill"></i> {{ errorMessage }}
+  </div>
+
+  <!-- ======= Skeleton Loading ======= -->
+  <div *ngIf="isLoading && !errorMessage">
+    <div class="kpi-grid">
+      <div class="kpi-card skeleton"></div>
+      <div class="kpi-card skeleton"></div>
+      <div class="kpi-card skeleton"></div>
+      <div class="kpi-card skeleton"></div>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-card skeleton"></div>
+      <div class="chart-card skeleton"></div>
+      <div class="chart-card skeleton"></div>
+      <div class="chart-card skeleton"></div>
+    </div>
+  </div>
+
+  <!-- ======= Content ======= -->
+  <ng-container *ngIf="!isLoading && stats">
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-primary">
+        <div class="kpi-top">
+          <div class="kpi-icon"><i class="bi bi-envelope-open"></i></div>
+          <span class="badge badge-soft">Ouverts</span>
+        </div>
+        <div class="kpi-value">{{ openTicketsAnimated | number }}</div>
+        <div class="kpi-sub">Tickets en cours</div>
+      </div>
+
+      <div class="kpi-card kpi-info">
+        <div class="kpi-top">
+          <div class="kpi-icon"><i class="bi bi-hourglass-split"></i></div>
+          <span class="badge badge-soft">En cours</span>
+        </div>
+        <div class="kpi-value">{{ inProgressTicketsAnimated | number}}</div>
+        <div class="kpi-sub">Tickets en traitement</div>
+      </div>
+
+      <div class="kpi-card kpi-success">
+        <div class="kpi-top">
+          <div class="kpi-icon"><i class="bi bi-check-circle"></i></div>
+          <span class="badge badge-soft">Résolus</span>
+        </div>
+        <div class="kpi-value">{{ resolvedTicketsAnimated | number }}</div>
+        <div class="kpi-sub">Tickets clôturés</div>
+      </div>
+
+      <div class="kpi-card kpi-warning">
+        <div class="kpi-top">
+          <div class="kpi-icon"><i class="bi bi-diagram-3"></i></div>
+          <span class="badge badge-soft">Divisions</span>
+        </div>
+        <div class="kpi-value">{{ divisionsCountAnimated | number}}</div>
+        <div class="kpi-sub">Répartition par division</div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="chart-grid">
+
+      <div class="chart-card">
+        <div class="chart-title">
+          <i class="bi bi-bar-chart"></i> Répartition par statut
+        </div>
+        <canvas #statusChart baseChart
+                [data]="ticketsByStatusDonutData"
+                [options]="ticketsByStatusDonutOptions"
+                [type]="'doughnut'">
+        </canvas>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">
+          <i class="bi bi-stopwatch"></i> Temps moyen de résolution
+          <span *ngIf="viewMode === 'monthly'">(mensuel)</span>
+          <span *ngIf="viewMode === 'daily'">(journalier)</span>
+          <select class="custom-select-mode" [(ngModel)]="viewMode" (change)="setViewMode('averageResolutionHour')">
+            <option value="monthly">Par mois</option>
+            <option value="daily">Par jour</option>
+          </select>
+        </div>
+        <canvas #resolutionChart baseChart
+                [data]="monthlyResolutionLineData"
+                [options]="monthlyResolutionLineOptions"
+                [type]="'line'">
+        </canvas>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">
+          <i class="bi bi-diagram-3"></i> Répartition par division
+        </div>
+        <canvas #divisionChart baseChart
+                [data]="ticketsByDivisionBarData"
+                [options]="ticketsByDivisionBarOptions"
+                [type]="'bar'">
+        </canvas>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">
+          <i class="bi bi-graph-up-arrow"></i> Créations vs Clôtures
+          <span *ngIf="viewMode === 'monthly'">(mensuel)</span>
+          <span *ngIf="viewMode === 'daily'">(journalier)</span>
+          <select class="custom-select-mode" [(ngModel)]="viewMode" (change)="setViewMode('creationClosure')">
+            <option value="monthly">Par mois</option>
+            <option value="daily">Par jour</option>
+          </select>
+        </div>
+        <canvas #closureChart baseChart
+                [data]="creationClosureTimelineData"
+                [options]="creationClosureTimelineOptions"
+                [type]="'line'">
+        </canvas>
+      </div>
+
+    </div>
+  </ng-container>
+</div>

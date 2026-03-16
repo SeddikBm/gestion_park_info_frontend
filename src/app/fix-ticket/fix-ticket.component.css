@@ -1,0 +1,60 @@
+.bg-light-blue {
+  background-color: #e3f2fd;
+}
+
+.bg-blue-soft {
+  background-color: #1976d2;
+}
+.card-header {
+  font-weight: bold;
+}
+/* Fond général */
+.bg-light-blue {
+  background-color: #e8f0fe;
+}
+
+/* Header principal */
+.header-card {
+  border-radius: 16px;
+  overflow: hidden;
+
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.header-divider {
+  height: 1px;
+  background: rgba(255,255,255,0.3);
+}
+
+/* Tabs */
+.custom-tab-group .mat-tab-labels {
+  background: #f5f8fd;
+}
+
+.custom-tab-group .mat-tab-label {
+  border-radius: 8px;
+  font-weight: 500;
+  color: #333;
+}
+
+.custom-tab-group .mat-tab-label.mat-tab-label-active {
+
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Ticket cards */
+.ticket-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+.ticket-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+}
+

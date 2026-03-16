@@ -1,0 +1,144 @@
+<div class="dash-container">
+
+    <!-- ======= Header ======= -->
+    <div class="header-card">
+        <div class="header-left">
+            <div class="header-icon">
+                <i class="bi bi-speedometer2"></i>
+            </div>
+            <div>
+                <h2 class="header-title">Tableau de bord Matériel</h2>
+                <div class="header-sub">Vue d’ensemble en temps réel</div>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <span class="chip chip-soft">Mis à jour: {{ lastUpdated | date:'dd/MM/yy, HH:mm'}}</span>
+            <span class="chip chip-primary">Total stock: {{ totalMaterialAnimated | number }}</span>
+          <button class="chip chip-primary" (click)="exportExcel()">
+            <i class="bi bi-file-earmark-excel"></i> Exporter Excel
+          </button>
+        </div>
+    </div>
+
+    <!-- ======= Alerts ======= -->
+    <div *ngIf="errorMessage" class="alert alert-danger text-center mb-3">
+        <i class="bi bi-exclamation-triangle-fill"></i> {{ errorMessage }}
+    </div>
+
+    <!-- ======= Skeleton Loading ======= -->
+    <div *ngIf="isLoading && !errorMessage">
+        <div class="kpi-grid">
+            <div class="kpi-card skeleton"></div>
+            <div class="kpi-card skeleton"></div>
+            <div class="kpi-card skeleton"></div>
+            <div class="kpi-card skeleton"></div>
+        </div>
+        <div class="chart-grid">
+            <div class="chart-card skeleton"></div>
+            <div class="chart-card skeleton"></div>
+            <div class="chart-card skeleton"></div>
+            <div class="chart-card skeleton"></div>
+        </div>
+    </div>
+
+    <!-- ======= Content ======= -->
+    <ng-container *ngIf="!isLoading && stats">
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card kpi-primary">
+                <div class="kpi-top">
+                    <div class="kpi-icon"><i class="bi bi-box-seam"></i></div>
+                    <span class="badge badge-soft">Stock</span>
+                </div>
+                <div class="kpi-value">{{ totalInStockAnimated | number }}</div>
+                <div class="kpi-sub">Matériels en stock</div>
+            </div>
+
+            <div class="kpi-card kpi-info">
+                <div class="kpi-top">
+                    <div class="kpi-icon"><i class="bi bi-activity"></i></div>
+                    <span class="badge badge-soft">Affecté</span>
+                </div>
+                <div class="kpi-value">{{ countAffectedMaterialAnimated | number}}</div>
+                <div class="kpi-sub">Matériels affectés</div>
+            </div>
+
+            <div class="kpi-card kpi-success">
+                <div class="kpi-top">
+                    <div class="kpi-icon"><i class="bi bi-diagram-3"></i></div>
+                    <span class="badge badge-soft">Divisions</span>
+                </div>
+                <div class="kpi-value">{{ divisionsCountAnimated }}</div>
+                <div class="kpi-sub">Répartition par division</div>
+            </div>
+
+            <div class="kpi-card kpi-warning">
+                <div class="kpi-top">
+                    <div class="kpi-icon"><i class="bi bi-grid-1x2"></i></div>
+                    <span class="badge badge-soft">Catégories</span>
+                </div>
+                <div class="kpi-value">{{ categoriesCountAnimated }}</div>
+                <div class="kpi-sub">Familles d’équipements</div>
+            </div>
+
+        </div>
+
+        <!-- Charts -->
+        <div class="chart-grid">
+
+            <div class="chart-card">
+                <div class="chart-title">
+                    <i class="bi bi-diagram-3"></i> Répartition par division
+                </div>
+                <canvas baseChart
+                        [data]="divisionBarData"
+                        [options]="divisionBarOptions"
+                        [type]="'bar'">
+                </canvas>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">
+                    <i class="bi bi-grid-3x3-gap"></i> Répartition par catégorie
+                </div>
+                <canvas baseChart
+                        [data]="categoryDonutData"
+                        [options]="categoryDonutOptions"
+                        [type]="'doughnut'">
+                </canvas>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">
+                    <i class="bi bi-heart-pulse"></i> État de santé du parc
+                </div>
+                <canvas baseChart
+                        [data]="healthRadialData"
+                        [options]="healthRadialOptions"
+                        [type]="'doughnut'">
+                </canvas>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">
+                    <i class="bi bi-graph-up-arrow"></i> Affectations vs retours
+                    <span *ngIf="viewMode === 'monthly'">(mensuel)</span>
+                    <span *ngIf="viewMode === 'daily'">(journalier)</span>
+                    <select class="custom-select-mode" [(ngModel)]="viewMode" (change)="setViewMode()">
+                        <option value="monthly">Par mois</option>
+                        <option value="daily">Par jour</option>
+                    </select>
+                    <span class="me-4"></span>
+                </div>
+                <canvas baseChart
+                        [data]="timelineAreaData"
+                        [options]="timelineAreaOptions"
+                        [type]="'line'">
+                </canvas>
+            </div>
+
+        </div>
+    </ng-container>
+</div>

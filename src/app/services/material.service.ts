@@ -5,6 +5,7 @@ import {Observable} from 'rxjs';
 import {PageEvent} from '@angular/material/paginator';
 import {Page} from '../../model/page';
 import {SearchMaterial} from '../../model/searchMaterial';
+import {MaterialStats} from '../../model/materialStats';
 
 @Injectable({
   providedIn: 'root'
@@ -44,10 +45,10 @@ export class MaterialService {
   public uploadImage(id:number,formData: FormData): Observable<any> {
     return this.http.post<Material>(this.backendHost + '/material/'+id+'/upload-image',formData);
   }
-  public getCategoryByDivision(divisionName:string): Observable<Array<string>> {
-    return this.http.get<Array<string>>(this.backendHost + '/material/specific/'+divisionName+'/categories');
+  public getMaterialsByDivision(divisionName:string,page:number,size:number):Observable<Page<Material>>{
+    return this.http.get<Page<Material>>(this.backendHost + '/materials/div?divisionName='+divisionName+'&page='+page+'&size='+size);
   }
-  public getMaterialByCategoryAndDivision(materialCategory:string,divisionName:string): Observable<Array<Material>> {
-    return this.http.get<Array<Material>>(this.backendHost + '/material/specific?materialCategory='+materialCategory+'&divisionName='+divisionName);
+  public getMaterialStats():Observable<MaterialStats>{
+    return this.http.get<MaterialStats>(this.backendHost + '/materials/stats');
   }
 }

@@ -1,0 +1,111 @@
+.auth-page {
+  display: flex;
+  min-height: 100vh;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Colonne gauche */
+.auth-left {
+  flex: 1;
+}
+.auth-left .auth-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+.auth-left .auth-image:hover {
+  transform: scale(1.05);
+}
+
+/* Colonne droite */
+.auth-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+/* Carte premium avec ombre + blur */
+.auth-card {
+  width: 100%;
+  max-width: 650px;
+  background: rgba(255, 255, 255, 0.9); /* léger blanc avec transparence */
+  backdrop-filter: blur(10px);           /* effet blur */
+  border: none;
+  border-radius: 1.25rem;
+  padding: 2rem;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15); /* ombre toujours présente */
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+.auth-card:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+/* Header avec titre et icône */
+.auth-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.auth-card-title {
+  font-size: 2rem;
+  color: #3b49df; /* même bleu que l'icône */
+}
+.auth-card-icon {
+  color: #3b49df; /* bleu uniforme */
+}
+
+/* Inputs modernes */
+.auth-card .form-control {
+  background-color: #ffffff;
+  border: 1px solid #ced4da;
+  border-radius: 0.6rem;
+  color: #495057;
+  padding: 0.75rem 1rem;
+  transition: all 0.3s ease;
+}
+.auth-card .form-control:focus {
+  border-color: #3b49df;
+  box-shadow: 0 4px 12px rgba(59,73,223,0.2);
+  outline: none;
+}
+
+/* Boutons modernes */
+.auth-card .btn-primary {
+  background-color: #3b49df;
+  color: #fff;
+  border: none;
+  border-radius: 0.6rem;
+  padding: 0.75rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+.auth-card .btn-primary:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 8px 25px rgba(59,73,223,0.3);
+}
+
+/* Liens */
+.auth-card a {
+  color: #6c757d;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.auth-card a:hover {
+  color: #3b49df;
+  text-decoration: underline;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+  .auth-left {
+    display: none;
+  }
+  .auth-card {
+    max-width: 100%;
+  }
+}

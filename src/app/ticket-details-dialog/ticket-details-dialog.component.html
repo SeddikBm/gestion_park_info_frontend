@@ -1,0 +1,53 @@
+<div class="modal-content border-0 rounded-4 shadow bg-white " style="max-width: 900px; width: 100%;">
+  <!-- Header -->
+  <div class="modal-header bg-primary text-white rounded-top-4">
+    <h5 class="modal-title">
+      <i class="bi bi-ticket-detailed me-2"></i> Détails du ticket
+    </h5>
+    <button type="button" class="btn-close btn-close-white" (click)="dialogRef.close()"></button>
+  </div>
+
+  <!-- Body -->
+  <div class="modal-body p-4">
+
+    <!-- Sujet -->
+    <h5 class="fw-bold text-primary mb-3">{{ data.subject }}</h5>
+
+    <!-- Description (avec scroll si trop longue) -->
+    <div class="p-3 border rounded bg-light shadow-sm mb-3"
+         style="max-height: 150px; overflow-y: auto; white-space: pre-line; word-break: break-word;">
+      {{ data.description }}
+    </div>
+
+<!--    &lt;!&ndash; Infos principales &ndash;&gt;-->
+<!--    <div class="d-flex justify-content-between text-secondary mb-4">-->
+<!--      <span><strong>Créé par :</strong> {{ data.functionalUserFullName }}</span>-->
+<!--      <span><strong>Division :</strong> {{ data.divisionName }}</span>-->
+<!--      <span><strong>Date :</strong> {{ data.creationDate | date:'dd/MM/yyyy HH:mm' }}</span>-->
+
+<!--    </div>-->
+
+    <!-- Interventions -->
+    <ng-container *ngIf="data.interventions?.length > 0">
+      <div class="mt-4">
+        <h5 class="text-muted mb-3 fw-bold">
+          <i class="bi bi-tools me-2"></i> Historique des interventions
+        </h5>
+        <div class="list-group shadow-sm">
+          <div class="list-group-item py-2.5e" *ngFor="let intervention of data.interventions">
+            <div class="fw-semibold">{{ intervention.interventionDate | date:'dd/MM/yyyy HH:mm' }}</div>
+            <div class="text-muted" style="max-height: 150px; overflow-y: auto; white-space: pre-line; word-break: break-word;">
+              {{ data.status === 'EN_COURS' ? 'Ce ticket est en cours de résolution' : intervention.description }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="modal-footer bg-light rounded-bottom-4">
+    <button type="button" class="btn btn-secondary" (click)="dialogRef.close()">Fermer</button>
+  </div>
+</div>

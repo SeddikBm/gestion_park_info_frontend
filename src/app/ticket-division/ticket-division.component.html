@@ -1,0 +1,155 @@
+<div class="container-fluid py-4 bg-light-blue min-vh-100">
+
+  <!-- Erreur -->
+  <ng-container *ngIf="errorMessage;else LoadingOrticketOrNoTicket">
+    <div class="alert alert-danger mt-3 text-center">
+      <i class="bi bi-exclamation-triangle-fill"></i> {{ errorMessage }}
+    </div>
+  </ng-container>
+  <ng-template #LoadingOrticketOrNoTicket>
+    <!-- Chargement -->
+    <ng-container *ngIf="isLoading;else TicketOrNoTicket">
+      <div class="d-flex justify-content-center align-items-center py-5">
+        <div class="text-center">
+          <div class="spinner-border text-primary mb-2" role="status">
+            <span class="visually-hidden">Chargement...</span>
+          </div>
+          <div>Chargement des données...</div>
+        </div>
+      </div>
+    </ng-container>
+    <!-- Header + Tabs -->
+    <ng-template #TicketOrNoTicket>
+      <div class="card shadow rounded-4 border-0">
+        <div class="card-header text-white bg-blue-soft rounded-top-4 d-flex justify-content-between align-items-center px-4 py-3">
+          <div class="d-flex align-items-center">
+            <i class="bi bi-ticket-perforated fs-4 me-2"></i>
+            <h5 class="mb-0">Tickets de {{divisionName}}</h5>
+          </div>
+          <span class="fw-bold fs-6">Total : {{ totalTickets }}</span>
+        </div>
+
+        <div class="card-body">
+        <!-- Formulaire de recherche -->
+        <form [formGroup]="ticketFormGroup" (ngSubmit)="onSearch()">
+          <div class="row g-2 mb-3">
+            <!-- Champs de date -->
+            <div class="col-md-3">
+              <label class="form-label">Date Création (de)</label>
+              <input type="date" class="form-control" formControlName="creationDateFrom">
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Date Acquisition (à)</label>
+              <input type="date" class="form-control" formControlName="creationDateTo">
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Date Clôture (de)</label>
+              <input type="date" class="form-control" formControlName="closingDateFrom">
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Date Clôture (à)</label>
+              <input type="date" class="form-control" formControlName="closingDateTo">
+            </div>
+
+            <!-- Autres champs de recherche -->
+            <div class="col-md-3">
+              <input type="text" class="form-control" placeholder="Nom Complet" formControlName="functionalUserFullName">
+            </div>
+            <div class="col-md-3">
+              <input type="text" class="form-control" placeholder="Sujet" formControlName="subject">
+            </div>
+            <div class="col-md-3">
+              <input type="text" class="form-control" placeholder="Description" formControlName="description">
+            </div>
+
+            <div class="col-md-3">
+              <select class="form-select" formControlName="status">
+                <option value="" disabled selected>-- Statut --</option>
+                <option *ngFor="let stat of ticketStatus" [value]="stat">{{stat}}</option>
+              </select>
+            </div>
+
+
+            <div class="d-flex justify-content-end gap-2 mt-3">
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search"></i> Rechercher
+              </button>
+              <button type="button" (click)="reset()" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-clockwise"></i> Réinitialiser
+              </button>
+            </div>
+          </div>
+
+        </form>
+        </div>
+      </div>
+        <ng-container *ngIf="tickets && tickets.length > 0; else noTicket">
+          <div class="row g-4 mt-1">
+            <div class="col-md-6 col-lg-4" *ngFor="let ticket of tickets">
+              <div class="ticket-card shadow-sm h-100 ">
+                <div class="ticket-body">
+                  <div class="d-flex justify-content-between ">
+                    <p class="text-muted small mb-1">
+                      <i class="bi bi-calendar3 "></i>
+                      Créé le : {{ ticket.creationDate | date:'dd/MM/yyyy HH:mm' }}
+                    </p>
+                    <span class="badge px-3 py-2 me-2" [ngClass]="{
+                                    'bg-danger': ticket.status === 'OUVERT',
+                                    'bg-warning text-dark': ticket.status === 'EN_COURS',
+                                    'bg-success': ticket.status === 'RÉSOLU'
+                          }">
+                                    {{ ticket.status }}
+                    </span>
+                  </div>
+                  <p class="mb-1">
+                    <i class="bi bi-person"></i>
+                    Par : <strong>{{ ticket.functionalUserFullName }}</strong>
+                  </p>
+                  <p class="mb-3">
+                    <i class="bi bi-telephone"></i>
+                    Télé : <span class="fw-semibold">{{ functionalUserPhone }}</span>
+                  </p>
+                  <div class="d-flex justify-content-end mt-3">
+                    <button class="btn btn-outline-primary btn-sm me-2" (click)="openTicketDetails(ticket)">
+                      <i class="bi bi-info-circle"></i> More details
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+        <!-- Si aucun ticket -->
+        <ng-template #noTicket>
+          <div class="text-center py-5 text-muted">
+            <i class="bi bi-ticket fs-1"></i>
+            <p class="mt-3">Aucun ticket disponible pour le moment</p>
+          </div>
+        </ng-template>
+      <!-- Pagination (commune à tous les onglets) -->
+      <div class="d-flex justify-content-center mt-4">
+        <nav *ngIf="totalPages > 1">
+          <ul class="pagination justify-content-center">
+            <li class="page-item" [class.disabled]="currentPage === 0">
+              <button class="page-link" (click)="goToPage(currentPage - 1)">
+                <i class="bi bi-arrow-left-circle"></i>
+              </button>
+            </li>
+            <li class="page-item" *ngFor="let p of [].constructor(totalPages); let idx = index"
+                [class.active]="idx === currentPage">
+              <button class="page-link" (click)="goToPage(idx)">{{ idx + 1 }}</button>
+            </li>
+            <li class="page-item" [class.disabled]="currentPage === totalPages - 1">
+              <button class="page-link" (click)="goToPage(currentPage + 1)">
+                <i class="bi bi-arrow-right-circle"></i>
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </ng-template>
+  </ng-template>
+</div>

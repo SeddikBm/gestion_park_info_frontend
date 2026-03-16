@@ -45,13 +45,15 @@ export class NewMaterialComponent implements OnInit {
   }
   setDynamicFields(category:string):void{
     const detailGroup = this.fb.group({});
-    this.selectedCategoryFields = MaterialDetailsCategoryField[category];
+    this.selectedCategoryFields = MaterialDetailsCategoryField[category] || [];
 
-    this.selectedCategoryFields.forEach(field => {
+
+    if (this.selectedCategoryFields.length > 0) {
+      this.selectedCategoryFields.forEach(field => {
       detailGroup.addControl(field.key, new FormControl('',field.required ? Validators.required : []));
-    });
-
-    this.newMaterialFormGroup.setControl('materialDetails', detailGroup);
+      });
+      this.newMaterialFormGroup.setControl('materialDetails', detailGroup);
+    }
   }
   loadData():void{
     this.materialService.getHealthStatus().subscribe({
@@ -113,7 +115,7 @@ export class NewMaterialComponent implements OnInit {
             this.uploadImage(updatedMaterial.id);
           }
           alert("Materiel est modifié avec succés");
-          this.router.navigateByUrl('/material')
+          this.router.navigateByUrl('/template/material')
         },
         error: (error)=>console.log('Update Failed',error)
       })
@@ -121,10 +123,15 @@ export class NewMaterialComponent implements OnInit {
     else {
         this.materialService.createMaterial(material).subscribe({
           next:(savedMaterial)=> {
+            console.log(savedMaterial);
             if (this.imageFile) {
               this.uploadImage(savedMaterial.id);
             }
             alert("Matériel est enregistré avec succès");
+            this.newMaterialFormGroup.reset();
+            this.newMaterialFormGroup.removeControl('materialDetails');
+            this.imageFile = null;
+            this.previewUrl="";
           },
           error:(error)=>console.log("failed to save material",error)
         });

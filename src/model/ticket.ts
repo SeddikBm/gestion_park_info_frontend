@@ -2,11 +2,12 @@ import {Intervention} from './intervention';
 
 export interface Ticket {
   id:number,
-  reason:string,
+  subject:string,
+  description:string,
   creationDate:Date,
   closingDate:Date,
   status:string,
   functionalUserFullName:string,
-  materialInventoryNumber:string,
+  divisionName:string,
   interventions:Array<Intervention>
 }

@@ -1,0 +1,272 @@
+<div class="container-fluid py-4 bg-light-blue min-vh-100">
+
+  <!-- Erreur -->
+  <ng-container *ngIf="errorMessage;else LoadingOrticketOrNoTicket">
+    <div class="alert alert-danger mt-3 text-center">
+      <i class="bi bi-exclamation-triangle-fill"></i> {{ errorMessage }}
+    </div>
+  </ng-container>
+  <ng-template #LoadingOrticketOrNoTicket>
+    <!-- Chargement -->
+    <ng-container *ngIf="isLoading;else TicketOrNoTicket">
+      <div class="d-flex justify-content-center align-items-center py-5">
+        <div class="text-center">
+          <div class="spinner-border text-primary mb-2" role="status">
+            <span class="visually-hidden">Chargement...</span>
+          </div>
+          <div>Chargement des données...</div>
+        </div>
+      </div>
+    </ng-container>
+    <!-- Header + Tabs -->
+    <ng-template #TicketOrNoTicket>
+    <div class="card shadow border-0 mb-4 header-card">
+      <div class="header-top d-flex {{activeTabBgColor}} justify-content-between align-items-center px-4 py-3">
+        <div class="d-flex align-items-center">
+          <i class="bi {{ activeTabIcon }} fs-4 me-2"></i>
+          <h4 class="fw-bold mb-0">{{ activeTabTitle }}</h4>
+        </div>
+        <span class="fw-bold fs-6">Total : {{ totalTickets }}</span>
+      </div>
+      <div class="header-divider"></div>
+
+      <mat-tab-group [(selectedIndex)]="tabIndex" (selectedTabChange)="onTabChange($event)"
+                     class="custom-tab-group ">
+        <mat-tab label="Ouverts"></mat-tab>
+        <mat-tab label="En Cours"></mat-tab>
+        <mat-tab label="Fermés"></mat-tab>
+        <mat-tab label="Fermés par Utilisateur"></mat-tab>
+        <mat-tab label="Recherche"></mat-tab>
+      </mat-tab-group>
+    </div>
+      <div [ngSwitch]="activeTab">
+
+        <!-- Onglet Tickets Ouverts -->
+        <ng-container *ngSwitchCase="'open'">
+          <div class="row g-4" *ngIf="openTickets && openTickets.length > 0; else noTicket">
+            <div class="col-md-6 col-lg-4" *ngFor="let ticket of openTickets">
+              <div class="ticket-card shadow-sm h-100 ">
+                <div class="ticket-body">
+                  <p class="text-muted small mb-1">
+                    <i class="bi bi-calendar3 "></i>
+                    Créé le : {{ ticket.creationDate | date:'dd/MM/yyyy HH:mm' }}
+                  </p>
+                  <p class="mb-1">
+                    <i class="bi bi-person"></i>
+                    Par : <strong>{{ ticket.functionalUserFullName }}</strong>
+                  </p>
+                  <p class="mb-3">
+                    <i class="bi bi-building"></i>
+                    Division : <span class="fw-semibold">{{ ticket.divisionName }}</span>
+                  </p>
+                  <div class="d-flex justify-content-end mt-3">
+                    <button class="btn btn-outline-danger btn-sm me-2" (click)="openTicketDetails(ticket)">
+                      <i class="bi bi-info-circle"></i> More details
+                    </button>
+                    <button class="btn btn-danger btn-sm" (click)="handleIntervention(ticket.id)">
+                      <i class="bi bi-tools"></i> Intervenir
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- Onglet Tickets En Cours -->
+        <ng-container *ngSwitchCase="'inProgress'">
+          <div class="row g-4" *ngIf="inProgressTickets && inProgressTickets.length > 0; else noTicket">
+            <div class="col-md-6 col-lg-4" *ngFor="let ticket of inProgressTickets">
+              <div class="ticket-card  shadow-sm h-100">
+                <div class="ticket-body">
+                  <p class="text-muted small mb-1">
+                    <i class="bi bi-calendar3"></i>
+                    Créé le : {{ ticket.creationDate | date:'dd/MM/yyyy HH:mm' }}
+                  </p>
+                  <p class="mb-1">
+                    <i class="bi bi-person"></i>
+                    Par : <strong>{{ ticket.functionalUserFullName }}</strong>
+                  </p>
+                  <p class="mb-3">
+                    <i class="bi bi-building"></i>
+                    Division : <span class="fw-semibold">{{ ticket.divisionName }}</span>
+                  </p>
+                  <div class="d-flex justify-content-end mt-3">
+                    <button class="btn btn-outline-secondary btn-sm me-2" (click)="openTicketDetails(ticket)">
+                      <i class="bi bi-info-circle"></i> More details
+                    </button>
+                    <button class="btn btn-secondary btn-sm" (click)="openCloseModal(ticket)">
+                      <i class="bi bi-check-circle"></i> Fermer
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+        <!-- Onglet Tickets Férmé -->
+        <ng-container *ngSwitchCase="'closed'">
+          <div class="row g-4" *ngIf="closedTickets && closedTickets.length > 0; else noTicket">
+            <div class="col-md-6 col-lg-4" *ngFor="let ticket of closedTickets">
+              <div class="ticket-card shadow-sm h-100">
+                <div class="ticket-body">
+                  <p class="text-muted small mb-1">
+                    <i class="bi bi-calendar3"></i>
+                    Créé le : {{ ticket.creationDate | date:'dd/MM/yyyy HH:mm' }}
+                  </p>
+                  <p class="mb-1">
+                    <i class="bi bi-person"></i>
+                    Par : <strong>{{ ticket.functionalUserFullName }}</strong>
+                  </p>
+                  <p class="mb-3">
+                    <i class="bi bi-building"></i>
+                    Division : <span class="fw-semibold">{{ ticket.divisionName }}</span>
+                  </p>
+                  <div class="d-flex justify-content-end mt-3">
+                    <button class="btn btn-outline-success me-2 btn-sm" (click)="openTicketDetails(ticket)">
+                      <i class="bi bi-info-circle"></i> More details
+                    </button>
+                    <button class="btn btn-success btn-sm" (click)="handleExportTicket(ticket.id)">
+                      <i class="bi bi-file-earmark-pdf"></i> Exporter PDF
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+        <!-- Onglet Tickets Férmé -->
+        <ng-container *ngSwitchCase="'closedByUser'">
+          <div class="row g-4" *ngIf="closedTicketsByUser && closedTicketsByUser.length > 0; else noTicket">
+            <div class="col-md-6 col-lg-4" *ngFor="let ticket of closedTicketsByUser">
+              <div class="ticket-card shadow-sm h-100">
+                <div class="ticket-body">
+                  <p class="text-muted small mb-1">
+                    <i class="bi bi-calendar3"></i>
+                    Créé le : {{ ticket.creationDate | date:'dd/MM/yyyy HH:mm' }}
+                  </p>
+                  <p class="mb-1">
+                    <i class="bi bi-person"></i>
+                    Par : <strong>{{ ticket.functionalUserFullName }}</strong>
+                  </p>
+                  <p class="mb-3">
+                    <i class="bi bi-building"></i>
+                    Division : <span class="fw-semibold">{{ ticket.divisionName }}</span>
+                  </p>
+                  <div class="d-flex justify-content-end mt-3">
+                    <button class="btn btn-outline-primary me-2 btn-sm" (click)="openTicketDetails(ticket)">
+                      <i class="bi bi-info-circle"></i> More details
+                    </button>
+                    <button class="btn btn-primary btn-sm" (click)="openAddDescriptionModal(ticket)">
+                      <i class="bi bi-journal-plus"></i> Ajouter Description
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+        <ng-container *ngSwitchCase="'search'">
+          <div class="card-body">
+            <!-- Formulaire de recherche -->
+            <form [formGroup]="ticketFormGroup" (ngSubmit)="handleSearchTickets()">
+              <div class="row g-2 mb-3">
+                <div class="col-md-4">
+                  <select class="form-select" formControlName="divisionName">
+                    <option value="" disabled selected>-- Division --</option>
+                    <option *ngFor="let division of divisionNames" [value]="division">{{division}}</option>
+                  </select>
+                </div>
+
+                <div class="col-md-4">
+                  <select class="form-select" formControlName="functionalUserFullName">
+                    <option value="" disabled selected>-- Nom Complet --</option>
+                    <option *ngFor="let fullName of functionalUsersFullNames" [value]="fullName">{{fullName}}</option>
+                  </select>
+                </div>
+
+                <div class="col-md-4 d-flex justify-content-between gap-2">
+                  <button type="submit" class="btn btn-primary w-100" [disabled]="ticketFormGroup.invalid">
+                    <i class="bi bi-search"></i> Rechercher
+                  </button>
+                  <button type="button" (click)="reset()" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-arrow-clockwise"></i> Réinitialiser
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="row g-4" *ngIf="searchTickets && searchTickets.length > 0; else noTicket">
+            <div class="col-md-6 col-lg-4" *ngFor="let ticket of searchTickets">
+              <div class="ticket-card shadow-sm h-100">
+                <div class="ticket-body">
+                  <div class="d-flex justify-content-between ">
+                    <p class="text-muted small mb-1">
+                      <i class="bi bi-calendar3 "></i>
+                      Créé le : {{ ticket.creationDate | date:'dd/MM/yyyy HH:mm' }}
+                    </p>
+                    <span class="badge px-3 py-2 me-2" [ngClass]="{
+                                    'bg-danger': ticket.status === 'OUVERT',
+                                    'bg-warning text-dark': ticket.status === 'EN_COURS',
+                                    'bg-success': ticket.status === 'RÉSOLU'
+                          }">
+                                    {{ ticket.status }}
+                    </span>
+                  </div>
+                  <p class="mb-1">
+                    <i class="bi bi-person"></i>
+                    Par : <strong>{{ ticket.functionalUserFullName }}</strong>
+                  </p>
+                  <p class="mb-3">
+                    <i class="bi bi-building"></i>
+                    Division : <span class="fw-semibold">{{ ticket.divisionName }}</span>
+                  </p>
+                  <div class="d-flex justify-content-end mt-3">
+                    <button class="btn btn-outline-primary me-2 btn-sm" (click)="openTicketDetails(ticket)">
+                      <i class="bi bi-info-circle"></i> More details
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- Si aucun ticket -->
+        <ng-template #noTicket>
+          <div class="text-center py-5 text-muted">
+            <i class="bi bi-ticket fs-1"></i>
+            <p class="mt-3">Aucun ticket disponible pour le moment</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <!-- Pagination (commune à tous les onglets) -->
+      <div class="d-flex justify-content-center mt-4">
+        <nav *ngIf="totalPages > 1">
+          <ul class="pagination justify-content-center">
+            <li class="page-item" [class.disabled]="currentPage === 0">
+              <button class="page-link" (click)="goToPage(currentPage - 1)">
+                <i class="bi bi-arrow-left-circle"></i>
+              </button>
+            </li>
+            <li class="page-item" *ngFor="let p of [].constructor(totalPages); let idx = index"
+                [class.active]="idx === currentPage">
+              <button class="page-link" (click)="goToPage(idx)">{{ idx + 1 }}</button>
+            </li>
+            <li class="page-item" [class.disabled]="currentPage === totalPages - 1">
+              <button class="page-link" (click)="goToPage(currentPage + 1)">
+                <i class="bi bi-arrow-right-circle"></i>
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </ng-template>
+  </ng-template>
+</div>
+
+
+
+
+

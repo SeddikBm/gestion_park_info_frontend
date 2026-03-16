@@ -12,7 +12,7 @@
           <!-- Nom -->
           <div class="col-md-6">
             <label class="form-label">Nom <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" formControlName="lastName" placeholder="Ex: Nom">
+            <input type="text" class="form-control" formControlName="lastName" placeholder="Ex: Nom" [class.is-invalid]="newFunctionalUserFormGroup.get('lastName')?.invalid && newFunctionalUserFormGroup.get('lastName')?.touched">
             <div class="text-danger small" *ngIf="newFunctionalUserFormGroup.controls['lastName'].touched">
               <span *ngIf="newFunctionalUserFormGroup.controls['lastName'].errors?.['required']">Le nom est obligatoire.</span>
               <span *ngIf="newFunctionalUserFormGroup.controls['lastName'].errors?.['pattern']">Le nom ne doit pas contenir des chiffres.</span>
@@ -22,7 +22,7 @@
           <!-- Prénom -->
           <div class="col-md-6">
             <label class="form-label">Prénom <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" formControlName="firstName" placeholder="Prénom">
+            <input type="text" class="form-control" formControlName="firstName" placeholder="Prénom" [class.is-invalid]="newFunctionalUserFormGroup.get('firstName')?.invalid && newFunctionalUserFormGroup.get('firstName')?.touched">
             <div class="text-danger small" *ngIf="newFunctionalUserFormGroup.controls['firstName'].touched">
               <span *ngIf="newFunctionalUserFormGroup.controls['firstName'].errors?.['required']">Le prénom est obligatoire.</span>
               <span *ngIf="newFunctionalUserFormGroup.controls['firstName'].errors?.['pattern']">Le prénom ne doit pas contenir des chiffres.</span>
@@ -32,17 +32,16 @@
           <!-- CIN -->
           <div class="col-md-6">
             <label class="form-label">CIN <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" formControlName="cin" placeholder="Ex: AB12345">
+            <input type="text" class="form-control" formControlName="cin" placeholder="Ex: AB12345" [class.is-invalid]="newFunctionalUserFormGroup.get('cin')?.invalid && newFunctionalUserFormGroup.get('cin')?.touched">
             <div class="text-danger small" *ngIf="newFunctionalUserFormGroup.controls['cin'].touched">
               <span *ngIf="newFunctionalUserFormGroup.controls['cin'].errors?.['required']">La CIN est obligatoire.</span>
-              <span *ngIf="newFunctionalUserFormGroup.controls['cin'].errors?.['pattern']">Format CIN non valide.</span>
             </div>
           </div>
 
           <!-- Email -->
           <div class="col-md-6">
             <label class="form-label">Email <span class="text-danger">*</span></label>
-            <input type="email" class="form-control" formControlName="email" placeholder="exemple@gmail.com">
+            <input type="email" class="form-control" formControlName="email" placeholder="exemple@gmail.com" [class.is-invalid]="newFunctionalUserFormGroup.get('email')?.invalid && newFunctionalUserFormGroup.get('email')?.touched">
             <div class="text-danger small" *ngIf="newFunctionalUserFormGroup.controls['email'].touched">
               <span *ngIf="newFunctionalUserFormGroup.controls['email'].errors?.['required']">Email obligatoire.</span>
               <span *ngIf="newFunctionalUserFormGroup.controls['email'].errors?.['email']">Adresse email non valide.</span>
@@ -52,7 +51,7 @@
           <!-- Téléphone -->
           <div class="col-md-6">
             <label class="form-label">Téléphone <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" formControlName="phone" placeholder="Ex: 0612345678">
+            <input type="text" class="form-control" formControlName="phone" placeholder="Ex: 0612345678" [class.is-invalid]="newFunctionalUserFormGroup.get('phone')?.invalid && newFunctionalUserFormGroup.get('phone')?.touched">
             <div class="text-danger small" *ngIf="newFunctionalUserFormGroup.controls['phone'].touched">
               <span *ngIf="newFunctionalUserFormGroup.controls['phone'].errors?.['required']">Numéro requis.</span>
               <span *ngIf="newFunctionalUserFormGroup.controls['phone'].errors?.['pattern']">Numéro invalide (10 chiffres).</span>
@@ -62,7 +61,7 @@
           <!-- Division -->
           <div class="col-md-6">
             <label class="form-label">Division <span class="text-danger">*</span></label>
-            <select class="form-select" formControlName="divisionName">
+            <select class="form-select" formControlName="divisionName" [class.is-invalid]="newFunctionalUserFormGroup.get('divisionName')?.invalid && newFunctionalUserFormGroup.get('divisionName')?.touched">
               <option value="" disabled selected>-- Toutes les divisions --</option>
               <option *ngFor="let dn of divisionsName" [value]="dn">{{ dn }}</option>
             </select>
@@ -74,7 +73,7 @@
           <!-- Fonction -->
           <div class="col-md-6">
             <label class="form-label">Fonction <span class="text-danger">*</span></label>
-            <select class="form-select" formControlName="function">
+            <select class="form-select" formControlName="function" [class.is-invalid]="newFunctionalUserFormGroup.get('function')?.invalid && newFunctionalUserFormGroup.get('function')?.touched">
               <option value="" disabled selected>-- Toutes les fonctions --</option>
               <option *ngFor="let fv of functionValues" [value]="fv">{{ fv }}</option>
             </select>
@@ -85,13 +84,12 @@
         </div>
 
         <!-- Bouton enregistrer -->
-        <div class="text-end mt-4">
-          <button *ngIf="!editMode" type="submit" class="btn btn-success px-4" [disabled]="!newFunctionalUserFormGroup.valid">
-            <i class="bi bi-check-circle"></i> Enregistrer
+        <div class="d-flex justify-content-between mt-4">
+          <button type="submit" class="btn btn-success" [disabled]="newFunctionalUserFormGroup.invalid">
+            <i class="bi bi-check-circle"></i>
+            {{ editMode ? 'Mettre à jour' : 'Enregistrer' }}
           </button>
-          <button *ngIf="editMode" type="submit" class="btn btn-success px-4" [disabled]="!newFunctionalUserFormGroup.valid">
-            <i class="bi bi-check-circle"></i> Modifier
-          </button>
+          <a class="btn btn-outline-secondary" routerLink="/template/functionalUser">Annuler</a>
         </div>
       </form>
     </div>

@@ -8,81 +8,87 @@
 
             <div class="card-body">
                 <!-- Formulaire de recherche -->
-                <form [formGroup]="materialFormGroup" (ngSubmit)="onSearch()">
-                    <div class="row g-2 mb-3">
-                        <!-- Champs de date -->
-                        <div class="col-md-3">
-                            <label class="form-label">Date Acquisition (de)</label>
-                            <input type="date" class="form-control" formControlName="acquisitionDateFrom">
-                        </div>
+              <form [formGroup]="materialFormGroup" (ngSubmit)="onSearch()">
+                <div class="row g-3 mb-3 align-items-end">
 
-                        <div class="col-md-3">
-                            <label class="form-label">Date Acquisition (à)</label>
-                            <input type="date" class="form-control" formControlName="acquisitionDateTo">
-                        </div>
+                  <!-- Dates Acquisition -->
+                  <div class="col-md-3">
+                    <label class="form-label fw-semibold"><i class="bi bi-calendar"></i> Acquisition (de)</label>
+                    <input type="date" class="form-control rounded-pill shadow-sm" formControlName="acquisitionDateFrom">
+                  </div>
 
-                        <div class="col-md-3">
-                            <label class="form-label">Fin Garantie (de)</label>
-                            <input type="date" class="form-control" formControlName="warrantyEndDateFrom">
-                        </div>
+                  <div class="col-md-3">
+                    <label class="form-label fw-semibold"><i class="bi bi-calendar"></i> Acquisition (à)</label>
+                    <input type="date" class="form-control rounded-pill shadow-sm" formControlName="acquisitionDateTo">
+                  </div>
 
-                        <div class="col-md-3">
-                            <label class="form-label">Fin Garantie (à)</label>
-                            <input type="date" class="form-control" formControlName="warrantyEndDateTo">
-                        </div>
+                  <!-- Dates Garantie -->
+                  <div class="col-md-3">
+                    <label class="form-label fw-semibold"><i class="bi bi-shield-check"></i> Garantie (de)</label>
+                    <input type="date" class="form-control rounded-pill shadow-sm" formControlName="warrantyEndDateFrom">
+                  </div>
 
-                        <!-- Autres champs de recherche -->
-                        <div class="col-md-3">
-                            <input type="text" class="form-control" placeholder="Numéro d'inventaire" formControlName="inventoryNumber">
-                        </div>
+                  <div class="col-md-3">
+                    <label class="form-label fw-semibold"><i class="bi bi-shield-check"></i> Garantie (à)</label>
+                    <input type="date" class="form-control rounded-pill shadow-sm" formControlName="warrantyEndDateTo">
+                  </div>
 
-                        <div class="col-md-3">
-                            <select class="form-select" formControlName="category">
-                                <option value="" disabled selected>-- Catégorie --</option>
-                                <option *ngFor="let cat of materialCategories" [value]="cat">{{ cat }}</option>
-                            </select>
-                        </div>
+                  <!-- Numéro d'inventaire -->
+                  <div class="col-md-3">
+                    <input type="text" class="form-control rounded-pill shadow-sm" placeholder="🔍 Numéro d'inventaire" formControlName="inventoryNumber">
+                  </div>
 
-                        <div class="col-md-3">
-                            <select class="form-select" formControlName="healthStatus">
-                                <option value="" disabled selected>-- État de santé --</option>
-                                <option *ngFor="let hs of materielHealthStatus" [value]="hs">{{ hs }}</option>
-                            </select>
-                        </div>
+                  <!-- Catégorie -->
+                  <div class="col-md-3">
+                    <select class="form-select rounded-pill shadow-sm" formControlName="category">
+                      <option value="" disabled selected>-- Catégorie --</option>
+                      <option *ngFor="let cat of materialCategories" [value]="cat">{{ cat }}</option>
+                    </select>
+                  </div>
 
-                        <div class="col-md-3">
-                            <select class="form-select" formControlName="inStock">
-                                <option value="" disabled selected>-- Stock --</option>
-                                <option [ngValue]="true">En Stock</option>
-                                <option [ngValue]="false">Affecté</option>
-                            </select>
-                        </div>
+                  <!-- État de santé -->
+                  <div class="col-md-3">
+                    <select class="form-select rounded-pill shadow-sm" formControlName="healthStatus">
+                      <option value="" disabled selected>-- État de santé --</option>
+                      <option *ngFor="let hs of materielHealthStatus" [value]="hs">{{ hs }}</option>
+                    </select>
+                  </div>
 
-                        <div class="col-md-3" *ngIf="materialFormGroup.get('inStock')?.value === false">
-                            <select class="form-select" formControlName="divisionName">
-                                <option value="" disabled selected>-- Division --</option>
-                                <option *ngFor="let dn of divisionsName" [value]="dn">{{ dn }}</option>
-                            </select>
-                        </div>
+                  <!-- Stock -->
+                  <div class="col-md-3">
+                    <select class="form-select rounded-pill shadow-sm" formControlName="inStock">
+                      <option value="" disabled selected>-- Stock --</option>
+                      <option [ngValue]="true">En Stock</option>
+                      <option [ngValue]="false">Affecté</option>
+                    </select>
+                  </div>
 
-                        <!-- Boutons -->
-                        <div class="d-flex justify-content-end gap-2 mt-3">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-search"></i> Rechercher
-                            </button>
-                            <button type="button" (click)="reset()" class="btn btn-outline-secondary">
-                                <i class="bi bi-arrow-clockwise"></i> Réinitialiser
-                            </button>
-                        </div>
-                    </div>
-                </form>
+                  <!-- Division si non en stock -->
+                  <div class="col-md-3" *ngIf="materialFormGroup.get('inStock')?.value === false">
+                    <select class="form-select rounded-pill shadow-sm" formControlName="divisionName">
+                      <option value="" disabled selected>-- Division --</option>
+                      <option *ngFor="let dn of divisionsName" [value]="dn">{{ dn }}</option>
+                    </select>
+                  </div>
 
-                <!-- Bouton Ajouter -->
-                <div class="text-end mb-3">
-                    <button routerLink="/new-material" class="btn btn-outline-success btn-md px-3 rounded-pill">
-                        <i class="bi bi-plus-circle"></i> Ajouter un matériel
+                  <!-- Boutons -->
+                  <div class="col-12 d-flex justify-content-end gap-2">
+                    <button type="submit" class="btn btn-primary rounded-pill shadow-sm px-3">
+                      <i class="bi bi-search"></i> Rechercher
                     </button>
+                    <button type="button" (click)="reset()" class="btn btn-outline-secondary rounded-pill shadow-sm px-3">
+                      <i class="bi bi-arrow-clockwise"></i> Réinitialiser
+                    </button>
+                  </div>
                 </div>
+              </form>
+
+              <!-- ===== Bouton Ajouter ===== -->
+              <div class="text-end mb-3">
+                <button routerLink="/template/new-material" class="btn btn-success rounded-pill shadow-sm px-3">
+                  <i class="bi bi-plus-circle"></i> Ajouter un matériel
+                </button>
+              </div>
 
                 <!-- Tableau des résultats -->
                 <div class="table-responsive">
@@ -114,7 +120,7 @@
                             </td>
                             <td>{{ mat.divisionName ? mat.divisionName : '-' }}</td>
                             <td class="text-center">
-                                <button routerLink="/material/update/{{mat.id}}" class="btn btn-md text-primary me-1" title="Modifier">
+                                <button routerLink="/template/material/update/{{mat.id}}" class="btn btn-md text-primary me-1" title="Modifier">
                                     <i class="bi bi-pencil-square"></i>
                                 </button>
                                 <button (click)="handleDeleteMaterial(mat)" class="btn btn-md text-danger" title="Supprimer">

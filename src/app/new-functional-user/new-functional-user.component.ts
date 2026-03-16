@@ -24,7 +24,7 @@ export class NewFunctionalUserComponent implements OnInit {
     this.newFunctionalUserFormGroup = this.fb.group({
       firstName :['', [Validators.required,Validators.pattern(/^[a-zA-Z\s]+$/)]],
       lastName :['', [Validators.required,Validators.pattern(/^[a-zA-Z\s]+$/)]],
-      cin :['', [Validators.required,Validators.pattern(/^[A-Za-z]{2}[0-9]{5}$/)]],
+      cin :['', [Validators.required]],
       email :['', [Validators.required,Validators.email]],
       phone :['', [Validators.required,Validators.pattern(/^\d{10}$/)]],
       divisionName :['', Validators.required],
@@ -71,7 +71,7 @@ export class NewFunctionalUserComponent implements OnInit {
       this.functionalUserService.createFunctionalUser(saveFunctionalUser).subscribe({
         next:(data)=>{
           alert("Fonctionnaire est enregistré avec succés");
-          this.router.navigateByUrl("/functionalUser")
+          this.newFunctionalUserFormGroup.reset();
         },
         error:(error)=>console.log(error)
       });
@@ -79,8 +79,5 @@ export class NewFunctionalUserComponent implements OnInit {
 
   }
 
-  isRequired(controlName: string): boolean {
-    return this.newFunctionalUserFormGroup.get(controlName)?.hasValidator(Validators.required) ?? false;
-  }
 
 }

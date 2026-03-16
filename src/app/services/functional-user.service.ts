@@ -2,6 +2,9 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { FunctionalUser } from '../../model/customer';
+import {Page} from '../../model/page';
+import {Material} from '../../model/material';
+import {SearchMaterial} from '../../model/searchMaterial';
 
 @Injectable({
   providedIn: 'root',
@@ -11,14 +14,13 @@ export class FunctionalUserService {
 
   constructor(private http: HttpClient) {}
 
-  public getFunctionalUsers(): Observable<Array<FunctionalUser>> {
-    return this.http.get<Array<FunctionalUser>>(this.backendHost + '/functionalUsers');
-  }
+  public getFunctionalUsers(page:number,size:number):Observable<Page<FunctionalUser>>{
+  return this.http.get<Page<FunctionalUser>>(this.backendHost + '/pageFunctionalUsers?page='+page+'&size='+size);
+}
 
-  public searchFunctionalUsers(searchCriteria: FunctionalUser): Observable<Array<FunctionalUser>> {
-    return this.http.post<Array<FunctionalUser>>(this.backendHost + '/functionalUsers/search', searchCriteria);
+  public searchFunctionalUsers(searchCriteria: FunctionalUser,page:number,size:number): Observable<Page<FunctionalUser>> {
+    return this.http.post<Page<FunctionalUser>>(this.backendHost + '/functionalUsers/search?page='+page+'&size='+size, searchCriteria);
   }
-
   public getFunctions(): Observable<Array<string>> {
     return this.http.get<Array<string>>(this.backendHost + '/functionalUsers/function');
   }
@@ -40,7 +42,8 @@ export class FunctionalUserService {
   public specificDivisionUsers(divisionName:string):Observable<Array<FunctionalUser>> {
     return this.http.get<Array<FunctionalUser>>(this.backendHost + '/functionalUsers/'+divisionName+'/specificDivision');
 }
-  public searchUser(firstName:string,lastName:string,cin:string):Observable<FunctionalUser> {
-    return this.http.get<FunctionalUser>(this.backendHost + '/users/search?firstName='+firstName+'&lastName='+lastName+'&cin='+cin);
+  public getFunctionalUserByEmail(userName:string):Observable<FunctionalUser> {
+    return this.http.get<FunctionalUser>(this.backendHost + '/functionalUsers/byEmail?email=' + userName);
   }
+
 }

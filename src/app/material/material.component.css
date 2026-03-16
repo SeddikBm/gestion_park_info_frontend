@@ -16,11 +16,3 @@
 .modal-content {
   border-radius: 1rem;
 }
-.modal-backdrop.fade.show {
-  z-index: 1040; /* Valeur standard de Bootstrap */
-}
-
-/* Désactive l'interaction avec le backdrop si besoin */
-.modal-backdrop {
-  pointer-events: none;
-}

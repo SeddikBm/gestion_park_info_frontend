@@ -1,6 +1,11 @@
 import { Component } from '@angular/core';
 import {Ticket} from '../../model/ticket';
-
+import {TicketService} from '../services/ticket.service';
+import {AuthService} from '../services/auth.service';
+import {FunctionalUserService} from '../services/functional-user.service';
+import {Material} from '../../model/material';
+import {map} from 'rxjs';
+import {MatSnackBar} from '@angular/material/snack-bar';
 @Component({
   selector: 'app-my-tickets',
   standalone: false,
@@ -8,55 +13,59 @@ import {Ticket} from '../../model/ticket';
   styleUrl: './my-tickets.component.css'
 })
 export class MyTicketsComponent {
-  tickets: Ticket[] = []; // à remplir depuis le backend
-  showInterventions: { [key: number]: boolean } = {};
-  showArchive = false;
+  ticket!: any;
+  isLoading = true;
 
-  // Exemple simple, à adapter
-  get filteredTickets() {
-    const now = new Date();
-    const THIRTY_DAYS = 1000 * 60 * 60 * 24 * 30;
+  constructor(private ticketService: TicketService,
+              private authService: AuthService) {}
 
-    if (this.showArchive) {
-      // tickets résolus il y a plus de 30 jours
-      return this.tickets.filter(
-        (t) =>
-          t.status === 'RESOLVED' &&
-          t.closingDate &&
-          now.getTime() - new Date(t.closingDate).getTime() > THIRTY_DAYS
-      );
-    } else {
-      // tickets ouverts, en progression ou résolus récemment
-      return this.tickets.filter(
-        (t) =>
-          t.status !== 'RESOLVED' ||
-          (t.closingDate &&
-            now.getTime() - new Date(t.closingDate).getTime() <= THIRTY_DAYS)
-      );
+  ngOnInit(): void {
+    this.loadTicket();
+  }
+
+  loadTicket() {
+        this.ticketService.getTicketByFunctionalUser(this.authService.userName).subscribe({
+          next: res => {
+            console.log(res);
+            this.ticket =res;
+            setTimeout(() => {
+              this.isLoading = false;
+            }, 100);
+          },
+          error: error => {
+            console.log(error)
+              this.isLoading = false;
+          }
+        });
+  }
+  handleClose(ticketId: number): void {
+    this.ticketService.closeTicketByFunctionalUser(ticketId).subscribe({
+      next: () => {
+        this.ticket.status = 'RÉSOLU';
+        setTimeout(() => {
+          this.ticket = null;
+        }, 1000);
+      },
+      error: (err) => {
+        console.error('Erreur lors de la fermeture du ticket:', err);
+        this.isLoading = false;
+      }
+    });
+  }
+  handleDeleteTicket(ticketId:number) {
+    let message = confirm('voulez vous supprimer ce Ticket ?');
+    if (message) {
+      this.ticketService.deleteTicket(ticketId).subscribe({
+        next: (res) => {
+          console.log("deleted ticket", res);
+          this.ticket=null;
+          this.isLoading = false;
+        },
+        error: (err) => {
+        console.log("failed to close ticket",err);
+          this.isLoading = false;
+      }
+      });
     }
   }
-
-  getMaterialImageUrl(inventoryNumber: string): string {
-    // TODO: remplacer par l’url correcte depuis backend / stockage
-    return `/assets/material-images/${inventoryNumber}.jpg`;
-  }
-
-  toggleInterventions(id: number) {
-    this.showInterventions[id] = !this.showInterventions[id];
-  }
-
-  onAddTicket() {
-    // ouvrir modal ou naviguer vers formulaire ajout
-    console.log('Ajouter ticket');
-  }
-
-  onEditTicket(ticket: Ticket) {
-    // ouvrir modal ou route édition
-    console.log('Modifier ticket', ticket);
-  }
-
-  toggleArchive() {
-    this.showArchive = !this.showArchive;
-  }
-
 }

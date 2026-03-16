@@ -1,0 +1,13 @@
+.card {
+  transition: transform 0.2s ease-in-out;
+}
+.card:hover {
+  transform: translateY(-3px);
+}
+.bg-light-blue {
+  background-color: #e3f2fd;
+}
+
+.bg-blue-soft {
+  background-color: #1976d2;
+}

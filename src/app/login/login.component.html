@@ -1,0 +1,121 @@
+<div class="auth-page d-flex min-vh-100">
+  <!-- Colonne gauche : image -->
+  <div class="auth-left d-none d-md-flex flex-column justify-content-center align-items-center">
+    <img src="/img_6.png" alt="Illustration" class="auth-image">
+  </div>
+
+  <!-- Colonne droite : carte fusionnée -->
+  <div class="auth-right d-flex align-items-center justify-content-center flex-grow-1">
+    <div class="auth-card w-100">
+      <div class="auth-card-header text-center mb-4">
+        <span class="auth-card-title fw-bold">Gestion du parc informatique</span>
+      </div>
+      <div class="card-body p-0">
+        <!-- Titre -->
+        <div class="text-center mb-4">
+          <div class="brand-icon mb-1">
+            <i class="bi bi-people-fill fs-1 text-primary"></i>
+          </div>
+          <h3 class="fw-bold mb-2">
+            {{ mode === 'login' ? 'Connexion' : mode === 'register' ? 'Créer un compte' : 'Réinitialiser le mot de passe' }}
+          </h3>
+          <ng-container *ngIf="!errorMessage,else errorTemp">
+            <p class="text-muted mb-0">
+              {{ mode === 'login' ? 'Ravi de vous revoir' : mode === 'register' ? 'Rejoignez-nous en quelques secondes' : 'Définissez un nouveau mot de passe' }}
+            </p>
+          </ng-container>
+          <ng-template #errorTemp>
+            <div class="text-danger fw-semibold fs-6 mt-2">{{ errorMessage }}</div>
+          </ng-template>
+        </div>
+
+        <!-- Formulaire -->
+        <form [formGroup]="authForm"
+              (ngSubmit)="mode === 'login' ? handleLogin() : mode === 'register' ? handleActivation() : handleForgetPassword()">
+
+          <!-- Email -->
+          <div class="mb-3">
+            <label class="form-label">Adresse e-mail</label>
+            <div class="input-group input-group-lg has-icon">
+              <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+              <input type="email" class="form-control" placeholder="vous@exemple.com" formControlName="email"
+                     [ngClass]="{'is-invalid': authForm.get('email')?.invalid && authForm.get('email')?.touched}">
+              <div class="invalid-feedback" *ngIf="authForm.get('email')?.invalid && authForm.get('email')?.touched">
+                <ng-container *ngIf="authForm.get('email')?.errors?.['required']">L'e-mail est requis.</ng-container>
+                <ng-container *ngIf="authForm.get('email')?.errors?.['email']">Adresse e-mail invalide.</ng-container>
+              </div>
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="mb-3">
+            <label class="form-label">Mot de passe</label>
+            <div class="input-group input-group-lg has-icon">
+              <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+              <input [type]="showPassword ? 'text' : 'password'" class="form-control" placeholder="Votre mot de passe" formControlName="password"
+                     [class.is-invalid]="authForm.get('password')?.invalid && authForm.get('password')?.touched">
+              <button class="btn btn-outline-secondary btn-toggle-visibility" type="button" (click)="togglePassword()">
+                <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+              </button>
+              <div class="invalid-feedback" *ngIf="authForm.get('password')?.invalid && authForm.get('password')?.touched">
+                <ng-container *ngIf="authForm.get('password')?.errors?.['required']">Mot de passe requis.</ng-container>
+                <ng-container *ngIf="authForm.get('password')?.errors?.['minlength']">
+                  Minimum {{ authForm.get('password')?.errors?.['minlength'].requiredLength }} caractères.
+                </ng-container>
+              </div>
+            </div>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="mb-4" *ngIf="mode === 'register' || mode === 'forget-password'">
+            <label class="form-label">Confirmer le mot de passe</label>
+            <div class="input-group input-group-lg has-icon">
+              <span class="input-group-text"><i class="bi bi-shield-lock-fill"></i></span>
+              <input [type]="showPassword ? 'text' : 'password'" class="form-control" placeholder="Retapez le mot de passe"
+                     formControlName="passwordConfirmation"
+                     [class.is-invalid]="authForm.get('passwordConfirmation')?.invalid && authForm.get('passwordConfirmation')?.touched">
+              <div class="invalid-feedback" *ngIf="authForm.get('passwordConfirmation')?.invalid && authForm.get('passwordConfirmation')?.touched">
+                <ng-container *ngIf="authForm.get('passwordConfirmation')?.errors?.['required']">Confirmation requise.</ng-container>
+                <ng-container *ngIf="authForm.get('passwordConfirmation')?.errors?.['mismatch']">Les mots de passe ne correspondent pas.</ng-container>
+              </div>
+            </div>
+          </div>
+
+          <!-- Remember + Forgot -->
+          <div class="d-flex justify-content-between align-items-center mb-4" *ngIf="mode === 'login'">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="rememberMe">
+              <label class="form-check-label" for="rememberMe">Se souvenir de moi</label>
+            </div>
+            <a class="small text-decoration-none" href="#" (click)="toggleMode($event, 'forget-password')">
+              Mot de passe oublié ?
+            </a>
+          </div>
+
+          <!-- Bouton -->
+          <button class="btn btn-primary btn-lg w-100 mb-3" type="submit" [disabled]="authForm.invalid">
+            {{ mode === 'login' ? 'SE CONNECTER' : mode === 'register' ? 'S\'INSCRIRE' : 'RÉINITIALISER' }}
+          </button>
+
+          <!-- Switch mode -->
+          <div class="text-center mt-2">
+            <ng-container *ngIf="mode === 'login'">
+              <span class="text-muted">Pas de compte ?</span>
+              <a href="#" (click)="toggleMode($event, 'register')" class="fw-semibold ms-1">Créer un compte</a>
+            </ng-container>
+
+            <ng-container *ngIf="mode === 'register'">
+              <span class="text-muted">Déjà inscrit ?</span>
+              <a href="#" (click)="toggleMode($event, 'login')" class="fw-semibold ms-1">Se connecter</a>
+            </ng-container>
+
+            <ng-container *ngIf="mode === 'forget-password'">
+              <span class="text-muted">Vous vous souvenez de votre mot de passe ?</span><br>
+              <a href="#" (click)="toggleMode($event, 'login')" class="fw-semibold ms-1">Se connecter</a>
+            </ng-container>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

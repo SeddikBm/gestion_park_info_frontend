@@ -1,0 +1,52 @@
+<h2 mat-dialog-title>
+  Clôture Ticket
+</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="closeTicketForm" class="d-flex flex-column gap-3 mt-2">
+
+    <!-- Champ Date -->
+    <mat-form-field appearance="outline" *ngIf="data.mode==='close'">
+      <mat-label>Date de Clôture</mat-label>
+      <input
+        matInput
+        [matDatepicker]="picker"
+        formControlName="closingDate"
+        aria-label="Sélectionnez la date de clôture"
+      />
+      <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+
+    <!-- Champ Description -->
+    <mat-form-field appearance="outline">
+      <mat-label>Solution</mat-label>
+      <textarea
+        matInput
+        rows="6"
+        formControlName="description"
+        placeholder="Saisissez votre solution ici"
+        aria-label="Zone de texte pour les remarques"
+      ></textarea>
+    </mat-form-field>
+
+  </form>
+</mat-dialog-content>
+
+<!-- Footer -->
+  <div class="d-flex justify-content-between align-items-center mb-4 me-4">
+    <!-- Bouton PDF à gauche -->
+    <div class="rounded ms-4">
+      <button *ngIf="showPdfButton" class="btn btn-outline-success" (click)="exportToPdf(data.ticket.id)" >
+        <i class="bi bi-file-earmark-pdf"></i> Exporter PDF
+      </button>
+    </div>
+
+    <!-- Autres boutons à droite -->
+    <div class="d-flex gap-2">
+      <button mat-stroked-button (click)="dialogRef.close(true)">Annuler</button>
+      <button mat-flat-button color="primary" (click)="submit()" [disabled]="closeTicketForm.invalid">
+        {{data.mode==='close'?'Clôturer':'Ajouter Description'}}
+      </button>
+    </div>
+</div>

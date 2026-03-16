@@ -10,7 +10,6 @@ import {AssignmentService} from '../services/assignment.service';
 import {formatDate} from '@angular/common';
 import {ReturnStockModalComponent} from '../return-stock-modal/return-stock-modal.component';
 import {HistoryModalComponent} from '../history-modal/history-modal.component';
-declare var bootstrap:any;
 @Component({
   selector: 'app-material',
   standalone: false,
@@ -117,7 +116,7 @@ export class MaterialComponent implements OnInit {
   }
 
   handleDeleteMaterial(mat: Material) {
-      let message = confirm('voulez vous supprimer ce fonctionnaire ?');
+      let message = confirm('voulez vous supprimer ce matériel ?');
       if (message) {
         this.materialService.deleteMaterial(mat.id).subscribe({
             next: (res) => {

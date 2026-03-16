@@ -3,72 +3,87 @@
     <mat-icon>menu</mat-icon>
   </button>
   <span style="flex: auto"></span>
-  <button mat-button color="primary" routerLink="/home">Acceuil</button>
-  <button mat-button color="primary" routerLink="/profile">Profile</button>
-  <button mat-stroked-button color="primary">Logout</button>
+  <button mat-button color="primary" (click)="redirectToHomePage()">Acceuil</button>
+  <button mat-stroked-button color="primary" (click)="handleLogout()">Logout</button>
 </mat-toolbar>
 <mat-drawer-container [hasBackdrop]="true" (backdropClick)="drawer.toggle()">
   <!-- Drawer -->
   <mat-drawer #drawer mode="over" position="start">
     <mat-list >
       <!-- Admin de stock -->
-      <ng-container>
+      <ng-container *ngIf="authService.role.includes('Administrateur_Stock')">
         <mat-list-item>
-          <button mat-button routerLink="/dashboard-material"><mat-icon>inventory</mat-icon>Dashboard</button>
+          <button mat-button routerLink="/template/material-dashboard"><mat-icon>inventory</mat-icon>Dashboard Matériel</button>
         </mat-list-item>
         <mat-list-item>
-          <button mat-button routerLink="/material"><mat-icon>devices</mat-icon>Matériel</button>
+          <button mat-button routerLink="/template/material"><mat-icon>devices</mat-icon>Matériel</button>
         </mat-list-item>
         <mat-list-item>
-          <button mat-button routerLink="/functionalUser"><mat-icon>group</mat-icon>Fonctionnaire</button>
+          <button mat-button routerLink="/template/myTickets"><mat-icon>bug_report</mat-icon>Mes Tickets</button>
         </mat-list-item>
-        <mat-list-item>
-          <button mat-button routerLink="/assignment"><mat-icon>link</mat-icon>Affectation</button>
-        </mat-list-item>
-
       </ng-container>
 
+
       <!-- Admin Réseau -->
-      <ng-container>
+      <ng-container *ngIf="authService.role.includes('Administrateur_Réseau')">
         <mat-list-item>
-          <button mat-button routerLink="/dashboard-ticket"><mat-icon>bar_chart</mat-icon>Dashboard</button>
+          <button mat-button routerLink="/template/ticket-dashboard"><mat-icon>bar_chart</mat-icon>Dashboard Ticket</button>
         </mat-list-item>
         <mat-list-item>
-          <button mat-button routerLink="/ticket"><mat-icon>report</mat-icon>Tickets</button>
-        </mat-list-item>
-        <mat-list-item>
-          <button mat-button routerLink="/intervention"><mat-icon>build</mat-icon>Intervention</button>
+          <button mat-button routerLink="/template/fix-ticket"><mat-icon>report</mat-icon>Régler les Tickets</button>
         </mat-list-item>
       </ng-container>
 
       <!-- Chef de Division -->
-      <ng-container>
+      <ng-container *ngIf="authService.role.includes('Responsable_Division')">
         <mat-list-item>
-          <button mat-button routerLink="/divisionFunctionaUser"><mat-icon>groups</mat-icon>Fonctionnaire</button>
+          <button mat-button routerLink="/template/material-division"><mat-icon>dns</mat-icon>Matériel de Division</button>
         </mat-list-item>
         <mat-list-item>
-          <button mat-button routerLink="/divisionMaterial"><mat-icon>dns</mat-icon>Matériel</button>
+          <button mat-button routerLink="/template/ticket-division"><mat-icon>groups</mat-icon>Ticket de Division</button>
+        </mat-list-item>
+        <mat-list-item>
+          <button mat-button routerLink="/template/myTickets"><mat-icon>bug_report</mat-icon>Mes Tickets</button>
         </mat-list-item>
       </ng-container>
 
       <!-- Utilisateur simple -->
-      <ng-container>
+      <ng-container *ngIf="authService.role.includes('Utilisateur_Simple')">
         <mat-list-item>
-          <button mat-button routerLink="/myTickets"><mat-icon>bug_report</mat-icon>Mes Tickets</button>
-        </mat-list-item>
-        <mat-list-item>
-          <button mat-button routerLink="/new-ticket"><mat-icon>add</mat-icon>Créer Ticket</button>
+          <button mat-button routerLink="/template/myTickets"><mat-icon>bug_report</mat-icon>Mes Tickets</button>
         </mat-list-item>
       </ng-container>
-      <mat-list-item>
-        <div style="flex: auto"></div>
-      </mat-list-item>
-      <mat-list-item>
-        <button mat-button>
-          <mat-icon>settings</mat-icon>
-          Paramètres
-        </button>
-      </mat-list-item>
+
+      <!-- Admin -->
+      <ng-container *ngIf="authService.role.includes('ADMIN')">
+        <div>
+          <mat-list-item class="mb-1">
+            <button mat-button routerLink="/template/functionalUser"><mat-icon>group</mat-icon>Fonctionnaire</button>
+          </mat-list-item>
+          <mat-list-item class="mb-1">
+            <button mat-button routerLink="/template/material-dashboard"><mat-icon>inventory</mat-icon>Dashboard Matériel</button>
+          </mat-list-item>
+          <mat-list-item class="mb-1">
+            <button mat-button routerLink="/template/material"><mat-icon>devices</mat-icon>Matériel</button>
+          </mat-list-item>
+          <mat-list-item class="mb-1">
+            <button mat-button routerLink="/template/material-division"><mat-icon>dns</mat-icon>Matériel de Division</button>
+          </mat-list-item>
+          <mat-list-item class="mb-1">
+            <button mat-button routerLink="/template/ticket-dashboard"><mat-icon>bar_chart</mat-icon>Dashboard Ticket</button>
+          </mat-list-item>
+          <mat-list-item>
+            <button mat-button routerLink="/template/ticket-division"><mat-icon>groups</mat-icon>Ticket de Division</button>
+          </mat-list-item>
+          <mat-list-item class="mb-1">
+            <button mat-button routerLink="/template/myTickets"><mat-icon>bug_report</mat-icon>Mes Tickets</button>
+          </mat-list-item>
+          <mat-list-item class="mb-1">
+            <button mat-button routerLink="/template/fix-ticket"><mat-icon>report</mat-icon>Régler les Tickets</button>
+          </mat-list-item>
+        </div>
+      </ng-container>
+
     </mat-list>
   </mat-drawer>
 
